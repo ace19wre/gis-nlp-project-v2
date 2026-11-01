@@ -20,11 +20,11 @@ A second motivation is practical. A person deciding where to open a cafe must we
 
 The project works with data that describes how people live in a city, so its context goes beyond commerce. This section links the data layers of the system to public health, safety, society, the environment and sustainable development.
 
-- *Public health.* The database holds hospitals, clinics, doctors and pharmacies from OpenStreetMap. Questions such as "hospitals within 1 km of a metro station" show how access to healthcare relative to public transport can be examined. Such answers may help an individual find a clinic, and the same query pattern can support a planner's review of access.
-- *Safety.* The system includes an area-level safety score and risk level for neighbourhoods. A location report places this score next to price, transit and amenities, so safety is considered as part of the decision rather than discovered afterwards. The score is area-level only and describes an area, not a street or a person.
-- *Society and economy.* Small businesses often decide on a location with little data. A tool that makes demand, competition and cost visible in one place lowers the barrier for owners without analysts. The database, tile server and map libraries are open source and the base data is open; the only external service is the hosted LLM that is called through an API.
-- *Environment and sustainable development.* The transit layer (metro, rail, bus) and the amenity counts let a user see how well a place is served on foot and by public transport. Choosing locations that are close to public transport and daily amenities can reduce the need for long trips, which is consistent with the aims of sustainable and inclusive cities (United Nations Sustainable Development Goal 11). The system does not measure environmental outcomes itself; it makes the relevant spatial facts easy to see.
-- *Ethics and responsible use.* The system uses open and aggregated data and does not collect personal data. Its cost and revenue figures are modelled estimates and are labelled as such, and the report states that they are planning aids and not financial advice. Every answer carries its SQL, so a reader can check how a result was obtained.
+- Public health. The database holds hospitals, clinics, doctors and pharmacies from OpenStreetMap. Questions such as "hospitals within 1 km of a metro station" show how access to healthcare relative to public transport can be examined. Such answers may help an individual find a clinic, and the same query pattern can support a planner's review of access.
+- Safety. The system includes an area-level safety score and risk level for neighbourhoods. A location report places this score next to price, transit and amenities, so safety is considered as part of the decision rather than discovered afterwards. The score is area-level only and describes an area, not a street or a person.
+- Society and economy. Small businesses often decide on a location with little data. A tool that makes demand, competition and cost visible in one place lowers the barrier for owners without analysts. The database, tile server and map libraries are open source and the base data is open; the only external service is the hosted LLM that is called through an API.
+- Environment and sustainable development. The transit layer (metro, rail, bus) and the amenity counts let a user see how well a place is served on foot and by public transport. Choosing locations that are close to public transport and daily amenities can reduce the need for long trips, which is consistent with the aims of sustainable and inclusive cities (United Nations Sustainable Development Goal 11). The system does not measure environmental outcomes itself; it makes the relevant spatial facts easy to see.
+- Ethics and responsible use. The system uses open and aggregated data and does not collect personal data. Its cost and revenue figures are modelled estimates and are labelled as such, and the report states that they are planning aids and not financial advice. Every answer carries its SQL, so a reader can check how a result was obtained.
 
 == Problem Statement
 
@@ -34,13 +34,13 @@ Geospatial analysis is essential for business planning, but existing GIS tools d
 
 The primary objective is to build a natural-language geospatial query and decision-support system whose answers are computed from real data. The specific objectives are:
 
-+ *To provide a natural-language interface* that lets users ask spatial questions in plain English without SQL or GIS knowledge.
-+ *To translate questions into PostGIS queries* using an LLM grounded in a documented schema, and to return the result as a map layer, an explanation and the SQL.
-+ *To build a spatial data foundation* on PostgreSQL and PostGIS from OpenStreetMap, real-estate listings and crime data, with an ETL pipeline that generalises to other cities.
-+ *To serve and render layers efficiently* using vector tiles, with a toggleable layer panel and click-to-inspect interaction.
-+ *To support location decisions* through a site evaluation report, competition and catchment analysis, a cost-to-open and break-even estimator, and a side-by-side comparison of candidate locations.
-+ *To keep results explainable* by generating plain-English explanations and exposing the executed SQL.
-+ *To remain cost-effective* by using open-source tools and open data.
++ To provide a natural-language interface that lets users ask spatial questions in plain English without SQL or GIS knowledge.
++ To translate questions into PostGIS queries using an LLM grounded in a documented schema, and to return the result as a map layer, an explanation and the SQL.
++ To build a spatial data foundation on PostgreSQL and PostGIS from OpenStreetMap, real-estate listings and crime data, with an ETL pipeline that generalises to other cities.
++ To serve and render layers efficiently using vector tiles, with a toggleable layer panel and click-to-inspect interaction.
++ To support location decisions through a site evaluation report, competition and catchment analysis, a cost-to-open and break-even estimator, and a side-by-side comparison of candidate locations.
++ To keep results explainable by generating plain-English explanations and exposing the executed SQL.
++ To remain cost-effective by using open-source tools and open data.
 
 == Scope of the Work
 

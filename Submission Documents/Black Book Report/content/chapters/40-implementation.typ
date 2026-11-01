@@ -4,10 +4,10 @@
 
 The system runs on a standard personal computer or laptop.
 
-- *Processor:* Intel i5 or equivalent (a higher-end processor is recommended).
-- *Memory:* at least 8 GB of RAM (16 GB recommended for large datasets).
-- *Storage:* at least 20 to 50 GB of free space for the OpenStreetMap data and the database.
-- *Network:* an internet connection for the LLM API and for geocoding.
+- Processor: Intel i5 or equivalent (a higher-end processor is recommended).
+- Memory: at least 8 GB of RAM (16 GB recommended for large datasets).
+- Storage: at least 20 to 50 GB of free space for the OpenStreetMap data and the database.
+- Network: an internet connection for the LLM API and for geocoding.
 
 == Software Requirements
 
@@ -42,11 +42,11 @@ The stack is primarily open source (@tbl:software). The only external service is
 
 == Implementation of the Data Layer
 
-*Database container.* The database runs in Docker. The image is built from the official `postgis/postgis:16-3.4` image, which bundles PostGIS 3.4 on PostgreSQL 16, with the `pgvector` package added. On the first start with an empty volume the container runs four initialisation scripts in order: the extensions (`postgis`, `postgis_raster`, `vector`, `pg_trgm`), the schema with all tables and indexes, the roles (including the read-only role), and a seed record for Mumbai. The database is published on host port 5433 so that it does not clash with a native PostgreSQL installation.
+Database container. The database runs in Docker. The image is built from the official `postgis/postgis:16-3.4` image, which bundles PostGIS 3.4 on PostgreSQL 16, with the `pgvector` package added. On the first start with an empty volume the container runs four initialisation scripts in order: the extensions (`postgis`, `postgis_raster`, `vector`, `pg_trgm`), the schema with all tables and indexes, the roles (including the read-only role), and a seed record for Mumbai. The database is published on host port 5433 so that it does not clash with a native PostgreSQL installation.
 
-*Vector tiles.* Martin runs in a second container and connects to the same database. It is configured to publish every table of the data schemas automatically under the name `schema.table`, which is also the identifier that the web interface uses for each layer. The tile server is available on host port 3001.
+Vector tiles. Martin runs in a second container and connects to the same database. It is configured to publish every table of the data schemas automatically under the name `schema.table`, which is also the identifier that the web interface uses for each layer. The tile server is available on host port 3001.
 
-*ETL pipeline.* The loader is run from the command line for one city at a time:
+ETL pipeline. The loader is run from the command line for one city at a time:
 
 ```
 python -m etl.run --city "Mumbai, India"
@@ -79,20 +79,20 @@ The backend is a FastAPI application. Its entry point registers one router per f
 
 The original dashboard additionally uses the earlier endpoints for analysis, generation, explanation, chat queries, location insight and property lookup. They are kept as the baseline and are not used by the new workspace.
 
-*Two database engines.* The module that creates database connections offers two engines. The owner engine is used by the decision endpoints. The read-only engine, which logs in as `geo_readonly` and sets a 15 second statement timeout, is the only one the query engine may use, and it is only reached after the generated SQL has passed validation. Both engines are created lazily, so importing the application never fails when the database is down.
+Two database engines. The module that creates database connections offers two engines. The owner engine is used by the decision endpoints. The read-only engine, which logs in as `geo_readonly` and sets a 15 second statement timeout, is the only one the query engine may use, and it is only reached after the generated SQL has passed validation. Both engines are created lazily, so importing the application never fails when the database is down.
 
-*LLM client.* All calls to the LLM go through a single module, which also contains a helper that parses the JSON replies of the model safely. Keeping one client makes the model easy to swap and means that prompts and parsing are in one place. Every feature that depends on the LLM has a fallback: the intent and SQL stages report a clear error, the explanation falls back to a row count, and the cost estimator falls back to a size-based heuristic.
+LLM client. All calls to the LLM go through a single module, which also contains a helper that parses the JSON replies of the model safely. Keeping one client makes the model easy to swap and means that prompts and parsing are in one place. Every feature that depends on the LLM has a fallback: the intent and SQL stages report a clear error, the explanation falls back to a row count, and the cost estimator falls back to a size-based heuristic.
 
-*Decision services.* The three services described in Chapter 3 run their queries with bound parameters and compute the models in Python. The site report queries the nearby listings, the transit stops, the amenities and the nearest safety record. The competition service fetches the points of interest and transit stops around the point once and then computes the competitor list, the demand index and the $5 times 5$ grid scan in memory. The cost estimator combines a median-price query, an LLM call and the revenue model; the revenue part is additive, so a failure there never prevents the cost estimate from being returned.
+Decision services. The three services described in Chapter 3 run their queries with bound parameters and compute the models in Python. The site report queries the nearby listings, the transit stops, the amenities and the nearest safety record. The competition service fetches the points of interest and transit stops around the point once and then computes the competitor list, the demand index and the $5 times 5$ grid scan in memory. The cost estimator combines a median-price query, an LLM call and the revenue model; the revenue part is additive, so a failure there never prevents the cost estimate from being returned.
 
 == Implementation of the Web Interface
 
-The interface is a single-page React application built with Vite. The main page, the *Studio*, contains the map and its panels:
+The interface is a single-page React application built with Vite. The main page, the Studio, contains the map and its panels:
 
-- *Map canvas and layers.* MapLibre GL draws the base map and the vector-tile layers from Martin. The layers are described in one registry file, in which each entry gives the source, the paint rules (for example, transit stops coloured by mode and points of interest coloured by category), the legend and whether the layer is visible at start. A layer panel reads the same registry to build the toggles and opacity sliders.
-- *Query bar.* The bar sends the question to `/nlquery` and draws the returned GeoJSON as a new layer above the base layers. A side panel shows the explanation and the SQL, and shows a follow-up question when the engine asks for one.
-- *Evaluation panel.* A button lets the user pick a point on the map. The panel then shows the site report, a *Competition* tab and a *Cost-to-open* tab, and the radius can be changed. Competitors are drawn as red dots and the suggested spots as numbered green markers.
-- *Comparison panel.* Up to three evaluated locations can be pinned and compared side by side.
+- Map canvas and layers. MapLibre GL draws the base map and the vector-tile layers from Martin. The layers are described in one registry file, in which each entry gives the source, the paint rules (for example, transit stops coloured by mode and points of interest coloured by category), the legend and whether the layer is visible at start. A layer panel reads the same registry to build the toggles and opacity sliders.
+- Query bar. The bar sends the question to `/nlquery` and draws the returned GeoJSON as a new layer above the base layers. A side panel shows the explanation and the SQL, and shows a follow-up question when the engine asks for one.
+- Evaluation panel. A button lets the user pick a point on the map. The panel then shows the site report, a Competition tab and a Cost-to-open tab, and the radius can be changed. Competitors are drawn as red dots and the suggested spots as numbered green markers.
+- Comparison panel. Up to three evaluated locations can be pinned and compared side by side.
 
 Shared map state is kept in one Zustand store instead of being passed through component properties, and every HTTP call is defined in one API module. The earlier pages of the proof of concept (home, dashboard, crime map and chat query) are kept in the application as the baseline.
 
@@ -104,6 +104,6 @@ The system is started in three steps: the database and tile server with `docker 
 
 The project has no automated unit-test suite. Verification was done in the following ways:
 
-- *Benchmark script.* The query-accuracy benchmark in the evaluation folder has a lint mode that checks the question set without a database or an LLM, and a gold-validation mode that executes every hand-written gold query on the database without an LLM. The full benchmark then compares the engine with its ablations and with the direct-LLM baseline (Chapter 5).
-- *Health check and manual testing.* The backend has a `/health` endpoint that reports whether it can reach the database. The endpoints and the interface were exercised by hand against the loaded Mumbai data; the screenshots in Chapter 5 come from such runs.
-- *Minimum checks for a change.* The project convention is that the Python modules are syntax-checked, that the frontend passes its build and lint commands, and that `/health` and a real request succeed before a change is accepted.
+- Benchmark script. The query-accuracy benchmark in the evaluation folder has a lint mode that checks the question set without a database or an LLM, and a gold-validation mode that executes every hand-written gold query on the database without an LLM. The full benchmark then compares the engine with its ablations and with the direct-LLM baseline (Chapter 5).
+- Health check and manual testing. The backend has a `/health` endpoint that reports whether it can reach the database. The endpoints and the interface were exercised by hand against the loaded Mumbai data; the screenshots in Chapter 5 come from such runs.
+- Minimum checks for a change. The project convention is that the Python modules are syntax-checked, that the frontend passes its build and lint commands, and that `/health` and a real request succeed before a change is accepted.

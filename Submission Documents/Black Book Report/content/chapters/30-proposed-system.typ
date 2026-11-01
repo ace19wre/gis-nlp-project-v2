@@ -4,7 +4,7 @@
 
 == System Overview
 
-The system has three layers (@fig:sys-overview). The *presentation layer* is a web application built with React and MapLibre GL. It shows a full-screen vector-tile map with a panel of toggleable layers, a natural-language query bar, and panels for evaluating, comparing and costing locations. The *application layer* is a FastAPI backend. It receives questions and location requests, calls the LLM through a single client module, queries the database and returns JSON and GeoJSON. The *data layer* is a PostgreSQL database with the PostGIS extension, which holds all spatial data, and the Martin tile server, which publishes the same tables as vector tiles.
+The system has three layers (@fig:sys-overview). The presentation layer is a web application built with React and MapLibre GL. It shows a full-screen vector-tile map with a panel of toggleable layers, a natural-language query bar, and panels for evaluating, comparing and costing locations. The application layer is a FastAPI backend. It receives questions and location requests, calls the LLM through a single client module, queries the database and returns JSON and GeoJSON. The data layer is a PostgreSQL database with the PostGIS extension, which holds all spatial data, and the Martin tile server, which publishes the same tables as vector tiles.
 
 #figure(
   fletcher.diagram(
@@ -31,7 +31,7 @@ A question travels through the system as follows. The browser sends it to the ba
 
 == Requirements
 
-*Functional requirements.* The system shall:
+Functional requirements. The system shall:
 
 + accept a spatial question in plain English and return an answer layer on the map, a short explanation and the SQL that was executed;
 + ask a short follow-up question when the target of a question cannot be determined;
@@ -39,7 +39,7 @@ A question travels through the system as follows. The browser sends it to the ba
 + produce a site report for a clicked location, a competition and catchment analysis for a business type, a cost-to-open and break-even estimate, and a side-by-side comparison of up to three locations;
 + load a new city from OpenStreetMap and the other sources without changes to the code.
 
-*Non-functional requirements.* Answers must be verifiable (no place or number is invented by the model); generated SQL must never be able to modify data; the application must start and report errors cleanly when the database or the LLM is unavailable; and the whole stack must be reproducible on a standard computer with open-source software.
+Non-functional requirements. Answers must be verifiable (no place or number is invented by the model); generated SQL must never be able to modify data; the application must start and report errors cleanly when the database or the LLM is unavailable; and the whole stack must be reproducible on a standard computer with open-source software.
 
 == Methodology of the Query Engine
 
@@ -70,12 +70,12 @@ The query engine is a pipeline of focused steps (@fig:qe-pipeline). Each LLM cal
   caption: [Pipeline of the natural-language query engine],
 ) <qe-pipeline>
 
-+ *User input.* The user types a spatial question, either exploratory ("hospitals within 1 km of a metro station") or decision-oriented.
-+ *Intent check.* A first LLM call decides whether the question is a clear spatial query and labels its task type (filter, proximity, ranking, aggregation, site selection or other). If the target is genuinely unknowable, for example "best place?", the system returns a short follow-up question instead of running a query.
-+ *Schema grounding and SQL generation.* The second call receives a compact description of the queryable schema and writes one PostGIS query. Because the model can only reference tables and columns that exist, it cannot invent places.
-+ *Validation and execution.* The query is checked and then executed on the database under a read-only role.
-+ *Repair.* If the query fails or returns no rows, the error or a hint to loosen the query is sent back to the model, within fixed limits.
-+ *Result generation.* The rows are converted into a GeoJSON answer layer, and a third call writes a short explanation based on the rows that were actually returned.
++ User input. The user types a spatial question, either exploratory ("hospitals within 1 km of a metro station") or decision-oriented.
++ Intent check. A first LLM call decides whether the question is a clear spatial query and labels its task type (filter, proximity, ranking, aggregation, site selection or other). If the target is genuinely unknowable, for example "best place?", the system returns a short follow-up question instead of running a query.
++ Schema grounding and SQL generation. The second call receives a compact description of the queryable schema and writes one PostGIS query. Because the model can only reference tables and columns that exist, it cannot invent places.
++ Validation and execution. The query is checked and then executed on the database under a read-only role.
++ Repair. If the query fails or returns no rows, the error or a hint to loosen the query is sent back to the model, within fixed limits.
++ Result generation. The rows are converted into a GeoJSON answer layer, and a third call writes a short explanation based on the rows that were actually returned.
 
 The design follows the multi-agent spatial text-to-SQL approach of Kazazi et al. @spatialt2s in a simplified form: it uses the intent, grounding, generation and execution-review stages, but keeps the stages in one service and uses a fixed schema description instead of retrieval.
 
@@ -106,16 +106,16 @@ All spatial data lives in one PostgreSQL 16 database with the PostGIS 3.4 extens
 
 The geometry columns of the feature tables have GiST spatial indexes and their `city_id` columns have B-tree indexes; the category column of `poi.place` is indexed for category filters and the locality column of `realestate.listing` has a trigram index for fuzzy name matching. Two points in the design deserve mention:
 
-- *Neighbourhood gazetteer.* OpenStreetMap ward names are administrative codes such as "K/W Ward" and do not contain neighbourhood names like "Bandra". The `crime.area` table has about 40 named neighbourhood points, so the engine uses it to resolve a colloquial area name to a location.
-- *Schema catalog.* The `meta.schema_catalog` table documents every table and column (34 rows in the current instance) and has a vector column for embedding-based retrieval. The query engine does not read this table at query time; instead the same description is written into the prompt (next section).
+- Neighbourhood gazetteer. OpenStreetMap ward names are administrative codes such as "K/W Ward" and do not contain neighbourhood names like "Bandra". The `crime.area` table has about 40 named neighbourhood points, so the engine uses it to resolve a colloquial area name to a location.
+- Schema catalog. The `meta.schema_catalog` table documents every table and column (34 rows in the current instance) and has a vector column for embedding-based retrieval. The query engine does not read this table at query time; instead the same description is written into the prompt (next section).
 
 Two database roles are used. The owner role is used by the ETL pipeline and by the decision endpoints. The `geo_readonly` role, which has `SELECT` rights on the data schemas and nothing else, is the only role that executes LLM-generated SQL.
 
 == Query Engine Design
 
-*Intent agent.* The first prompt describes the available data and asks for strict JSON with four fields: whether the question is clear, its task type, a one-sentence confirmation or follow-up question, and the entities it mentions. The prompt tells the model to lean towards "clear" and to ask for clarification only when the target is genuinely unknowable.
+Intent agent. The first prompt describes the available data and asks for strict JSON with four fields: whether the question is clear, its task type, a one-sentence confirmation or follow-up question, and the entities it mentions. The prompt tells the model to lean towards "clear" and to ask for clarification only when the target is genuinely unknowable.
 
-*SQL agent.* The second prompt contains a compact description of the schema and a set of rules. The description lists each table with its geometry type and the allowed values of its key categorical columns, for example the transit `mode` values and the `poi.place` categories. The rules are:
+SQL agent. The second prompt contains a compact description of the schema and a set of rules. The description lists each table with its geometry type and the allowed values of its key categorical columns, for example the transit `mode` values and the `poi.place` categories. The rules are:
 
 - filter every table by `city_id`;
 - businesses and amenities live only in `poi.place`, and transit stops are never amenities;
@@ -124,7 +124,7 @@ Two database roles are used. The owner role is used by the ETL pipeline and by t
 - use `geography` casts for distances in metres, match names with `ILIKE`, and use `ORDER BY` with a `LIMIT` of at most 500 when ranking;
 - never reference a table or column that is not listed.
 
-*Validation.* The text returned by the model is cleaned of any markdown fence and then checked by a short function (@lst:validate). It must be a single statement that starts with `SELECT` or `WITH`, and it must not contain a data-modifying or definition keyword. The check is deliberately simple; the read-only role is the second, stronger barrier.
+Validation. The text returned by the model is cleaned of any markdown fence and then checked by a short function (@lst:validate). It must be a single statement that starts with `SELECT` or `WITH`, and it must not contain a data-modifying or definition keyword. The check is deliberately simple; the read-only role is the second, stronger barrier.
 
 #figure(
   ```python
@@ -146,15 +146,15 @@ Two database roles are used. The owner role is used by the ETL pipeline and by t
   caption: [Validation of generated SQL before execution],
 ) <validate>
 
-*Execution.* The validated query is wrapped so that the database itself builds a GeoJSON `FeatureCollection` with `ST_AsGeoJSON`, limited to 5,000 features. It runs as `geo_readonly` with a 15 second statement timeout.
+Execution. The validated query is wrapped so that the database itself builds a GeoJSON `FeatureCollection` with `ST_AsGeoJSON`, limited to 5,000 features. It runs as `geo_readonly` with a 15 second statement timeout.
 
-*Repair.* If validation or execution fails, the first line of the error text (at most 400 characters) is sent back to the model with a request for a corrected query. At most two such repairs are made. If a valid query returns zero rows, the model is asked once to loosen the query, for example by using `ILIKE` instead of equality, resolving area names through the gazetteer, or widening the buffer. In total there are at most four attempts. The best successful attempt is kept, preferring one that returned rows, and every attempt is returned to the client so that the interface can show what was tried.
+Repair. If validation or execution fails, the first line of the error text (at most 400 characters) is sent back to the model with a request for a corrected query. At most two such repairs are made. If a valid query returns zero rows, the model is asked once to loosen the query, for example by using `ILIKE` instead of equality, resolving area names through the gazetteer, or widening the buffer. In total there are at most four attempts. The best successful attempt is kept, preferring one that returned rows, and every attempt is returned to the client so that the interface can show what was tried.
 
-*Explanation agent.* The third prompt receives the question, the number of rows and the properties of up to 15 returned features, and writes two to four sentences describing what was found. If the explanation call fails, the engine returns a plain count instead.
+Explanation agent. The third prompt receives the question, the number of rows and the properties of up to 15 returned features, and writes two to four sentences describing what was found. If the explanation call fails, the engine returns a plain count instead.
 
 == Decision Support Models
 
-The decision tools are built on the same database and are exposed as separate endpoints. They separate what is *measured* (counts, distances and median prices computed from the data) from what is *modelled* (rent, revenue and payback), and the interface labels the second kind as estimates.
+The decision tools are built on the same database and are exposed as separate endpoints. They separate what is measured (counts, distances and median prices computed from the data) from what is modelled (rent, revenue and payback), and the interface labels the second kind as estimates.
 
 === Site evaluation
 
@@ -239,16 +239,16 @@ where $m'_(i k) = m_(i k)$ for benefit criteria (footfall, youth, access) and $m
 
 The ETL pipeline loads one city at a time and each layer runs independently, so a failure in one layer does not stop the others. A city is marked ready when its core layers have loaded. The pipeline can be re-run for the same city: each layer first clears that city's rows and then inserts them again.
 
-- *OpenStreetMap.* The city polygon is resolved first. Administrative boundaries, the road network (major road classes), transit stops and points of interest are then extracted inside that polygon with OSMnx @osmnx and stored with the city identifier.
-- *Real estate.* A house-price dataset of about 76,000 rows is loaded. The data has no coordinates, so each distinct region (228 in the current instance) is geocoded once with Nominatim and the result is cached. Every listing is placed at the centre of its region plus a small deterministic offset of up to about 0.006 degrees (roughly 700 m), so that listings of the same region form a readable cloud instead of stacking on one point. Listing positions are therefore indicative of the region and are not property-level.
-- *Crime and safety.* An area-level dataset gives each of about 40 Mumbai neighbourhoods a safety score from 0 to 100, a risk level and a breakdown by category. It is stored as points and doubles as the neighbourhood gazetteer.
-- *Schema catalog.* A final step writes the schema description into `meta.schema_catalog`.
+- OpenStreetMap. The city polygon is resolved first. Administrative boundaries, the road network (major road classes), transit stops and points of interest are then extracted inside that polygon with OSMnx @osmnx and stored with the city identifier.
+- Real estate. A house-price dataset of about 76,000 rows is loaded. The data has no coordinates, so each distinct region (228 in the current instance) is geocoded once with Nominatim and the result is cached. Every listing is placed at the centre of its region plus a small deterministic offset of up to about 0.006 degrees (roughly 700 m), so that listings of the same region form a readable cloud instead of stacking on one point. Listing positions are therefore indicative of the region and are not property-level.
+- Crime and safety. An area-level dataset gives each of about 40 Mumbai neighbourhoods a safety score from 0 to 100, a risk level and a breakdown by category. It is stored as points and doubles as the neighbourhood gazetteer.
+- Schema catalog. A final step writes the schema description into `meta.schema_catalog`.
 
 == User Interface Design
 
 The main workspace is a full-screen vector-tile map. The layers are defined in one registry, so adding a layer is a single entry. The current layers, in their groups, are administrative boundaries; the road network and transit stops (coloured by mode); businesses and points of interest (coloured by category); real-estate listings; and the area-level safety score (red for lower, amber for medium and green for higher safety). Each layer can be switched on and off and has an opacity control and a legend.
 
-The query bar sits on the map. A question returns an answer layer drawn above the base layers, with the explanation and the generated SQL in a side panel. A button lets the user click any point on the map to open the evaluation panel, which has the site report, a *Competition* tab and a *Cost-to-open* tab. Competitors are drawn as red dots and suggested spots as numbered green markers. Locations can be pinned and compared in a comparison panel. Clicking any feature on the map shows its attributes.
+The query bar sits on the map. A question returns an answer layer drawn above the base layers, with the explanation and the generated SQL in a side panel. A button lets the user click any point on the map to open the evaluation panel, which has the site report, a Competition tab and a Cost-to-open tab. Competitors are drawn as red dots and suggested spots as numbered green markers. Locations can be pinned and compared in a comparison panel. Clicking any feature on the map shows its attributes.
 
 == Security and Safety Design
 

@@ -17,9 +17,9 @@
 // One line per student: (Name, Roll Number, Division, Exam Seat Number)
 // Only the name and the exam seat number are printed in the book.
 #let dataset = (
-  ("Riddhesh Chaudhary", "[roll no.]", "L.Y. - A", "[seat no.]"),
+  ("Riddhesh Chaudhary", "14", "L.Y. - A", "26257016"),
   ("Arpit Balmiki", "06", "L.Y. - A", "26257007"),
-  ("Chirayu Vyas", "[roll no.]", "L.Y. - B", "[seat no.]"),
+  ("Chirayu Vyas", "63", "L.Y. - B", "26257123"),
 )
 
 // --- Guides ------------------------------------------------------------------
