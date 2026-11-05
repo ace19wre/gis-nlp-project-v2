@@ -1,3 +1,8 @@
+// Layout only: long tables and listings may split across pages (rows stay whole), so a big block
+// no longer jumps to the next page and leaves a gap.
+#show figure: set block(breakable: true)
+#set table.cell(breakable: false)
+
 = Implementation
 
 == Hardware Requirements

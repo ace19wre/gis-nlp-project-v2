@@ -54,7 +54,7 @@ content/             ✏️  what the student writes
   appendix.typ                            each "= Title" is one appendix (A1, A2, ...); optional
   publications.typ
   images/, data/                          figures; CSV files for tables
-  references/books.bib, journals.bib      BibTeX; EVERY entry is printed in the Bibliography
+  references/books.bib, journals.bib, websites.bib   BibTeX; EVERY entry is printed in the Bibliography
 
 template/            🔒 formatting rules
   body.typ                text style, headings, page numbers, header, equation/figure numbering,
@@ -152,7 +152,7 @@ Delete `../bb-check` when you are done.
 | List of Figures / Tables                     | Figure No / Title / Page No.; Table No. / Title / Page No.; only shown if there are figures/tables                                                                                 | `outlines.typ`, `body.typ`                                                        |
 | Abbreviations / Symbols                      | aligned columns: term – meaning; symbols ordered Greek, then lower case, then upper case                                                                                           | `aligned-terms` in `outlines.typ`; applied in `body.typ`                          |
 | Citations                                    | IEEE numbers [1] in the text                                                                                                                                                       | `body.typ`                                                                        |
-| Bibliography                                 | headings "Books," and "Journal Papers,"; IEEE; first author + *et al.* when 3+ authors                                                                                             | `body.typ`, `template/ieee.csl` (`et-al-min="3"`)                                 |
+| Bibliography                                 | headings "Books,", "Journal Papers," and "Websites,"; IEEE; first author + *et al.* when 3+ authors                                                                                             | `body.typ`, `template/ieee.csl` (`et-al-min="3"`)                                 |
 | Blank sheets                                 | 2 after the cover and 2 at the end                                                                                                                                                 | `PRINT.typ`, `DIGITAL.typ`                                                        |
 | Covers                                       | logos; title 22 pt; students one per line in 15 pt bold; digital cover black with gold lettering                                                                                   | `template/covers/` (shared layout in `title-page.typ`)                            |
 | Certificate                                  | students separated by commas and "and"; guides side by side; HOD and Principal signatures                                                                                          | `template/front-matter/certificate.typ`                                           |
@@ -165,7 +165,7 @@ Delete `../bb-check` when you are done.
 
 - Captions stay "Figure 2.1: …" and "Table 2.1: …" (the coordinator's document prefers
   "Fig. 2.1 …" and no colon; the user chose to keep the current style).
-- The Bibliography is grouped into Books and Journal Papers, numbered in that order, not in
+- The Bibliography is grouped into Books, Journal Papers and Websites, numbered in that order, not in
   order of first citation.
 - The Abstract, Acknowledgement and Declaration pages stay 11 pt (not the chapters' 12 pt).
   The Abstract and Acknowledgement text is justified with Word "1.5 lines" spacing; the
@@ -212,7 +212,7 @@ one unnumbered.
 
 **Code listing:** a fenced code block inside `#figure(..., caption: [...]) <name>`; cite with `@lst:name`.
 
-**Citation:** add the BibTeX entry to `books.bib` (books) or `journals.bib` (everything else), then
+**Citation:** add the BibTeX entry to `books.bib` (books), `websites.bib` (web pages) or `journals.bib` (everything else), then
 write `@key` in the text.
 
 **Abbreviation / symbol:** one line each in `content/abbreviations.typ` / `content/symbols.typ`:

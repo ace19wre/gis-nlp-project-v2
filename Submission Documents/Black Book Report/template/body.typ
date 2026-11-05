@@ -193,6 +193,9 @@
 #align(center)[#text(14pt)[*Journal Papers,*]]
 #bibliography("/content/references/journals.bib", full: true, title: none, style: "/template/ieee.csl")
 
+#align(center)[#text(14pt)[*Websites,*]]
+#bibliography("/content/references/websites.bib", full: true, title: none, style: "/template/ieee.csl")
+
 // Appendices (each = heading in content/appendix.typ is one appendix)
 #{
   set heading(numbering: appendix-numbering, supplement: [Appendix])

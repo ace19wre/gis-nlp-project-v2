@@ -90,7 +90,7 @@ content/
 ├── publications.typ
 ├── images/               your figures and screenshots
 ├── data/                 CSV files for tables (optional)
-└── references/           books.bib and journals.bib
+└── references/           books.bib, journals.bib and websites.bib
 ```
 
 *Don't edit `template/`.* It holds the formatting rules, so changing it can break the college format.
@@ -149,7 +149,7 @@ Label an equation `<->` to leave it unnumbered.
 
 === Citations
 
-Copy the BibTeX of a paper or book (Google Scholar → *Cite* → *BibTeX*) into `content/references/journals.bib` or `books.bib`, then cite it with `@key`, which prints as [1]. Entries with 3 or more authors show the first author followed by _et al._ (see section 8).
+Copy the BibTeX of a paper or book (Google Scholar → *Cite* → *BibTeX*) into `content/references/journals.bib`, `books.bib` or (for a web page) `websites.bib`, then cite it with `@key`, which prints as [1]. Entries with 3 or more authors show the first author followed by _et al._ (see section 8).
 
 === Abbreviations and symbols
 
@@ -204,7 +204,7 @@ College rule: with more than 2 authors, list the first author followed by "et al
   <name and="text" et-al-min="3" et-al-use-first="1" initialize-with=". "/>
   ```
   `et-al-min` is the number of authors at which the list switches to "et al." (3 = more than 2); `et-al-use-first` is how many authors are shown before it (1 = first author only). Nothing else in the file changed; a comment at the top of `ieee.csl` records the edit.
-- *Where it is used:* both bibliographies in `template/body.typ` (Books and Journal Papers) use `style: "/template/ieee.csl"`.
+- *Where it is used:* all three bibliographies in `template/body.typ` (Books, Journal Papers and Websites) use `style: "/template/ieee.csl"`.
 - *To change it:* edit the two `et-al-min` values in `template/ieee.csl`, or set both `style:` values in `template/body.typ` back to `"ieee"` to return to Typst's default.
 
 == 9. Editing with an AI code editor

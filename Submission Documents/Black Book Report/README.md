@@ -48,7 +48,8 @@ BLACK BOOK/
 │   ├── data/                  CSV files for tables (optional)
 │   └── references/            your .bib files
 │       ├── books.bib
-│       └── journals.bib
+│       ├── journals.bib
+│       └── websites.bib
 │
 └── template/            🔒 the formatting rules — you don't need to touch this
     ├── covers/                print + digital cover, shared title-page layout
@@ -173,7 +174,7 @@ Each `= Title` in `content/appendix.typ` starts a new appendix, numbered **A1, A
 
 ### …cite a paper or book?
 
-Add the BibTeX entry to `content/references/books.bib` or `journals.bib`, then write `@key` in your text.
+Add the BibTeX entry to `content/references/books.bib`, `websites.bib` (web pages) or `journals.bib`, then write `@key` in your text.
 See `content/chapters/04-citing-references.typ` for an example. In the Bibliography, entries with 3 or more authors show the first author followed by *et al.* (see [How the "et al." rule works](#how-the-et-al-rule-works)).
 
 ### …use other Typst packages (diagrams, etc.)?
@@ -217,5 +218,5 @@ College rule: with more than 2 authors, list the first author followed by "et al
   ```
 
   `et-al-min` is the number of authors at which the list switches to "et al." (3 = more than 2); `et-al-use-first` is how many authors are shown before it (1 = first author only). Nothing else in the file changed; a comment at the top of `ieee.csl` records the edit.
-- **Where it is used:** both bibliographies in `template/body.typ` (Books and Journal Papers) use `style: "/template/ieee.csl"`.
+- **Where it is used:** all three bibliographies in `template/body.typ` (Books, Journal Papers and Websites) use `style: "/template/ieee.csl"`.
 - **To change it:** edit the two `et-al-min` values in `template/ieee.csl`, or set both `style:` values in `template/body.typ` back to `"ieee"` to return to Typst's default.

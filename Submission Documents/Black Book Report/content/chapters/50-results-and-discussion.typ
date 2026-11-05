@@ -1,4 +1,8 @@
 #import "/content/lilaq/figs.typ": fig-category, fig-baseline, fig-tau, fig-oat
+// Layout only: long tables and listings may split across pages (rows stay whole), so a big block
+// no longer jumps to the next page and leaves a gap.
+#show figure: set block(breakable: true)
+#set table.cell(breakable: false)
 
 = Results and Discussion
 
@@ -34,11 +38,13 @@ A question such as "hospitals within 1 km of a metro station" is turned into a s
 @fig:competition-tab shows this for a cafe at Vikhroli. The competition tab finds four cafes within 1.5 km, the nearest 1.3 km away, so the spot has no competitor within 1 km and a low saturation label. The catchment demand index is 78 out of 100. The tab also suggests two lower-competition spots (green markers), one 1.4 km away with demand 54 and one 675 m away with demand 35, each with no competitor within 500 m. The comparison panel (@fig:compare-tab) puts the Vikhroli spot (B) next to Kanjurmarg (A). The measured rows differ in ways a decision maker can use: the nearest metro or rail stop is 719 m from B and 929 m from A, B has 172 amenities within 1.5 km against 46 for A, and A has the higher safety score (82 against 74). Both sites have the same median price per square foot (about 19,000 rupees) and neither has a competitor within 1 km.
 
 #figure(
+  placement: auto,
   image("/content/images/fig_competition.jpg", width: 100%),
   caption: [Competition tab for a cafe at Vikhroli (B), 1.5 km radius: competitors in red, suggested spots in green, with the catchment demand index and the nearest competitors in the side panel.],
 ) <competition-tab>
 
 #figure(
+  placement: auto,
   image("/content/images/fig_compare.jpg", width: 85%),
   caption: [Comparison of Kanjurmarg (A) and Vikhroli (B) for a standard-tier cafe. The site rows are measured within 1.5 km. Rent, start-up cost, revenue, profit and payback are modelled estimates from a single run.],
 ) <compare-tab>
@@ -46,11 +52,13 @@ A question such as "hospitals within 1 km of a metro station" is turned into a s
 The cost-to-open tab produces a full business plan (@fig:business-plan and @fig:business-plan-2). For an 800 square foot standard-tier cafe at Vikhroli it lists the one-time costs, the monthly costs, the capital needed to start, three revenue scenarios and the assumptions used. In this run the one-time setup comes to about 51.2 lakh rupees, the monthly running cost to about 4.8 lakh, and the base scenario gives a payback of 12.8 months. The rent line is derived from the sale prices of 3,410 nearby listings, and the report states that it is a derived value and not a listed rent.
 
 #figure(
+  placement: auto,
   image("/content/images/fig_plan_1.jpg", width: 82%),
   caption: [Cost-to-open report for a cafe at Vikhroli: headline figures, one-time costs and the start of the monthly costs.],
 ) <business-plan>
 
 #figure(
+  placement: auto,
   image("/content/images/fig_plan_2.jpg", width: 82%),
   caption: [Cost-to-open report, continued: capital needed to start, modelled revenue scenarios and the assumptions used.],
 ) <business-plan-2>
@@ -87,6 +95,7 @@ The full engine returns exactly the gold layer for 29 of the 39 questions (74.4%
 Accuracy by category is shown in @fig:bench-category. It is highest for named-area and ranking questions (both 100%) and lowest for listings (25%, one question of four). Ten questions failed. Eight of them come from a row cap and not from a wrong query: the schema notes tell the model to use `LIMIT 500`, so questions whose gold answer is larger than 500 rows are truncated, and joined queries without `DISTINCT` let duplicate rows use up the limit. The other two are over-inclusive category choices: universities were matched together with colleges, and motorways with a pattern broader than the gold road class. We count all ten as failures, but they point to the prompt rules and to the exact-match scoring more than to a lack of spatial reasoning.
 
 #figure(
+  placement: auto,
   fig-category(),
   caption: [Exact-match accuracy by question category. The first-attempt-only configuration is identical to the full engine because no repair was needed.],
 ) <bench-category>
@@ -96,6 +105,7 @@ Accuracy by category is shown in @fig:bench-category. It is highest for named-ar
 The direct-LLM baseline gives a very different picture (@fig:bench-baseline). Only 19.5% of the place names it returned exist in the database, 57.0% of its coordinates lie within 150 m of some real feature, and only 10.6% lie within 200 m of a feature in the gold answer. The coordinate figure is generous, because Mumbai is dense and a random point is often near some point of interest, so the other two figures are more informative. The baseline also returns no SQL, so none of its answers can be checked.
 
 #figure(
+  placement: auto,
   fig-baseline(),
   caption: [Grounding of the direct-LLM baseline (three left bars) next to the engine's geometry F1 against the gold answer (right bar). The metrics differ: the baseline bars show how much of its output is real, the engine bar its agreement with the gold layer.],
 ) <bench-baseline>
@@ -113,11 +123,13 @@ Stable under small changes to one weight. The worst-case $tau$ for a 30% change 
 Not stable under a change of weighting scheme. AHP, ROC and the premium scenario keep the same top five as the baseline ($tau$ of 0.92, 0.81 and 0.83). Equal weights, entropy weights, the student scenario, the budget scenario, TOPSIS and CRITIC share only 2, 2, 2, 1, 1 and 0 of the baseline's top five areas ($tau$ of 0.41, 0.58, 0.87, -0.11, 0.36 and -0.01), as shown in @fig:weight-tau. Across random weight vectors the median $tau$ against the baseline is 0.33 (5th to 95th percentile: -0.49 to 0.84), and no area stays in the top five in more than 45% of draws (Andheri West is highest at 44.5%).
 
 #figure(
+  placement: auto,
   fig-tau(),
   caption: [Rank agreement (Kendall's $tau$) of each weighting scheme with the hand-picked weights, and the overlap of the top-five areas.],
 ) <weight-tau>
 
 #figure(
+  placement: auto,
   fig-oat(),
   caption: [One-at-a-time sensitivity: Kendall's $tau$ against the hand-picked ranking when one criterion's weight is changed by up to 30%, the others being renormalised.],
 ) <weight-oat>

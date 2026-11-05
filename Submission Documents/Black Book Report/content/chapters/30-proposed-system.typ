@@ -1,4 +1,9 @@
 #import "@preview/fletcher:0.5.8" as fletcher: node, edge
+#import "/content/flowcharts.typ": fc-query-flow, fc-etl, fc-competition, fc-cost
+// Layout only: long tables and listings may split across pages (rows stay whole), so a big block
+// no longer jumps to the next page and leaves a gap.
+#show figure: set block(breakable: true)
+#set table.cell(breakable: false)
 
 = Proposed System
 
@@ -7,6 +12,7 @@
 The system has three layers (@fig:sys-overview). The presentation layer is a web application built with React and MapLibre GL. It shows a full-screen vector-tile map with a panel of toggleable layers, a natural-language query bar, and panels for evaluating, comparing and costing locations. The application layer is a FastAPI backend. It receives questions and location requests, calls the LLM through a single client module, queries the database and returns JSON and GeoJSON. The data layer is a PostgreSQL database with the PostGIS extension, which holds all spatial data, and the Martin tile server, which publishes the same tables as vector tiles.
 
 #figure(
+  placement: auto,
   fletcher.diagram(
     node-stroke: 0.8pt,
     node-shape: rect,
@@ -46,6 +52,7 @@ Non-functional requirements. Answers must be verifiable (no place or number is i
 The query engine is a pipeline of focused steps (@fig:qe-pipeline). Each LLM call has a narrow job and a fixed output format.
 
 #figure(
+  placement: auto,
   fletcher.diagram(
     node-stroke: 0.8pt,
     node-shape: rect,
@@ -78,6 +85,14 @@ The query engine is a pipeline of focused steps (@fig:qe-pipeline). Each LLM cal
 + Result generation. The rows are converted into a GeoJSON answer layer, and a third call writes a short explanation based on the rows that were actually returned.
 
 The design follows the multi-agent spatial text-to-SQL approach of Kazazi et al. @spatialt2s in a simplified form: it uses the intent, grounding, generation and execution-review stages, but keeps the stages in one service and uses a fixed schema description instead of retrieval.
+
+@fig:qe-flow shows the control flow of one question, including the validation checks and the limits on retries.
+
+#figure(
+  placement: auto,
+  fc-query-flow(),
+  caption: [Flowchart of one question in the query engine, with the validation, retry and fallback rules],
+) <qe-flow>
 
 == Database Design
 
@@ -180,6 +195,14 @@ $ O = D / (1 + n_(500)) $ <opportunity>
 
 where $n_(500)$ is the number of competitors within 500 m of the spot. Up to three spots with $D >= 15$ and an opportunity score at least 15% higher than that of the evaluated spot are suggested. The saturation bands and the demand weights are heuristics set by judgement; they have not been calibrated against business outcomes.
 
+@fig:comp-flow shows the steps of the analysis.
+
+#figure(
+  placement: auto,
+  fc-competition(),
+  caption: [Flowchart of the competition and catchment analysis],
+) <comp-flow>
+
 === Cost-to-open and break-even
 
 The estimator takes the business type, a store area $A$ in square feet and a tier (economy, standard or premium). Because the dataset has no rental listings, the monthly rent is derived from sale prices:
@@ -223,6 +246,14 @@ where $U$ is the one-time setup cost. The per-type benchmarks are modelling assu
   caption: [Revenue benchmarks for six of the business types supported (modelled assumptions)],
 ) <bench>
 
+@fig:cost-flow shows how the estimate is assembled.
+
+#figure(
+  placement: auto,
+  fc-cost(),
+  caption: [Flowchart of the cost-to-open and break-even estimate],
+) <cost-flow>
+
 === Location comparison
 
 Up to three pinned spots (A, B and C) are shown side by side across price, access, safety, number of competitors, rent, start-up cost, revenue, profit and payback. The best value in each row is marked. The site rows are measured within 1.5 km; the business rows are the modelled estimates described above.
@@ -243,6 +274,14 @@ The ETL pipeline loads one city at a time and each layer runs independently, so 
 - Real estate. A house-price dataset of about 76,000 rows is loaded. The data has no coordinates, so each distinct region (228 in the current instance) is geocoded once with Nominatim and the result is cached. Every listing is placed at the centre of its region plus a small deterministic offset of up to about 0.006 degrees (roughly 700 m), so that listings of the same region form a readable cloud instead of stacking on one point. Listing positions are therefore indicative of the region and are not property-level.
 - Crime and safety. An area-level dataset gives each of about 40 Mumbai neighbourhoods a safety score from 0 to 100, a risk level and a breakdown by category. It is stored as points and doubles as the neighbourhood gazetteer.
 - Schema catalog. A final step writes the schema description into `meta.schema_catalog`.
+
+@fig:etl-flow shows the loading process for one city.
+
+#figure(
+  placement: auto,
+  fc-etl(),
+  caption: [Flowchart of loading a city into the database],
+) <etl-flow>
 
 == User Interface Design
 
