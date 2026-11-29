@@ -75,7 +75,6 @@ The real code lives in the repo, **read-only for you**, in the folders `app/` an
 
 ## ⚠️ Known simplifications (you may improve these)
 
-- In Figure 3.3, the loop "Attempts left? -> retry" covers both errors and empty results. In the real code an **empty** result gets **one** loosening attempt only, while **errors** get up to two repairs. The chart does not show that difference.
 - Figure 3.5 does not show the per-business-type benchmarks (customers per day, average ticket).
 
 ---
@@ -90,4 +89,7 @@ The real code lives in the repo, **read-only for you**, in the folders `app/` an
 
 | Date | Who | What changed | Why |
 |---|---|---|---|
-| | | | |
+| 2026-11-05 | Riddhesh (review) | 3.3: split the "No" branch of "Rows returned?" into DB error (retry with the error text, at most 4 attempts) and empty (retry once with a loosening hint, else keep best attempt); added "Could not interpret the question" exit after the intent check | Matches `run_nl_query`: errors and empty results are handled separately; intent-LLM failure returns early |
+| 2026-11-05 | Riddhesh (review) | 3.4: default radius 1500 m; grid covers ±0.9 × radius | `competitor_analysis.py` (`radius_m=1500`, `span = r_km * 0.9`) |
+| 2026-11-05 | Riddhesh (review) | 3.5: exact customers/revenue formula; break-even computed once, not per scenario | `business_estimator._revenue_model` |
+| 2026-11-05 | Riddhesh (review) | 3.6: note that each layer loads on its own | `etl/run.py` `_run` catches each layer's failure |
