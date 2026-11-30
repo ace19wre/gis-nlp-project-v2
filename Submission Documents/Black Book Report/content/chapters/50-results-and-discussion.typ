@@ -39,8 +39,17 @@ A question such as "hospitals within 1 km of a metro station" is turned into a s
 
 #figure(
   placement: auto,
-  image("/content/images/fig_nlquery.jpg", width: 100%),
-  caption: [Answer to "hospitals within 1 km of a metro station": the answer layer in yellow, with the explanation and the generated SQL in the panel above the map.],
+  {
+    set text(size: 10pt)
+    grid(
+      columns: 1, row-gutter: 6pt, align: center,
+      image("/content/images/fig_nlquery.jpg", width: 80%),
+      [(a) The workspace: the answer layer in yellow over Mumbai],
+      image("/content/images/fig_nlquery_panel.jpg", width: 100%),
+      [(b) The answer panel from (a), enlarged: explanation and generated SQL],
+    )
+  },
+  caption: [Answer to "hospitals within 1 km of a metro station"],
 ) <nlquery>
 
 @fig:competition-tab shows this for a cafe at Vikhroli. The competition tab finds four cafes within 1.5 km, the nearest 1.3 km away, so the spot has no competitor within 1 km and a low saturation label. The catchment demand index is 78 out of 100. The tab also suggests two lower-competition spots (green markers), one 1.4 km away with demand 54 and one 675 m away with demand 35, each with no competitor within 500 m. The comparison panel (@fig:compare-tab) puts the Vikhroli spot (B) next to Kanjurmarg (A). The measured rows differ in ways a decision maker can use: the nearest metro or rail stop is 719 m from B and 929 m from A, B has 172 amenities within 1.5 km against 46 for A, and A has the higher safety score (82 against 74). Both sites have the same median price per square foot (about 19,000 rupees) and neither has a competitor within 1 km.
