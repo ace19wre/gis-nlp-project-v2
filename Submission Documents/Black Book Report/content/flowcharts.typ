@@ -100,7 +100,7 @@
   step((0, 3), [Demand index D (0 to 100): count five amenity groups and transit stops, cap each count, weight by business type], <dem>, w: 82mm),
   step((0, 4), [5 by 5 grid of candidate spots covering ±0.9 × the radius around the point: demand and competitors within 500 m of each spot], <grid>, w: 82mm),
   step((0, 5), [Opportunity of each spot = D / (1 + competitors)], <opp>, w: 82mm),
-  ask((0, 6), [Spot has D of at least 15 and an\ opportunity 15% above this spot?], <thr>),
+  ask((0, 6), [A spot with D ≥ 15 and an\ opportunity ≥ 15% higher?], <thr>),
   step((0, 7), [Suggest up to three best spots], <sug>, w: 60mm),
   step((1, 7), [No better spot to suggest], <none>, w: 48mm),
   stop((0, 8), [Return the report], <out>, w: 44mm, good: true),
@@ -111,7 +111,7 @@
   edge(<grid>, <opp>, "-|>"),
   edge(<opp>, <thr>, "-|>"),
   edge(<thr>, <sug>, "-|>", label: tag[Yes], label-side: right),
-  edge(<thr>, <none>, "-|>", label: tag[No], label-side: right),
+  edge(<thr>, (1, 6), <none>, "-|>", label: tag[No], label-side: left, label-pos: 0.3),
   edge(<sug>, <out>, "-|>"),
   edge(<none>, (1, 8), <out>, "-|>"),
 )
