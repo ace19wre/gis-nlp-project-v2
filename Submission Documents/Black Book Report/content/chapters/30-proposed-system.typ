@@ -198,7 +198,7 @@ where $n_(500)$ is the number of competitors within 500 m of the spot. Up to thr
 @fig:comp-flow shows the steps of the analysis.
 
 #figure(
-  placement: auto,
+  placement: none,
   fc-competition(),
   caption: [Flowchart of the competition and catchment analysis],
 ) <comp-flow>

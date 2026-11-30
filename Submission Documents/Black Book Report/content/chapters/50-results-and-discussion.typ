@@ -137,7 +137,7 @@ Not stable under a change of weighting scheme. AHP, ROC and the premium scenario
 ) <weight-tau>
 
 #figure(
-  placement: auto,
+  placement: none,
   fig-oat(),
   caption: [One-at-a-time sensitivity: Kendall's $tau$ against the hand-picked ranking when one criterion's weight is changed by up to 30%, the others being renormalised.],
 ) <weight-oat>
