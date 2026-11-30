@@ -33,7 +33,7 @@ The system has three layers (@fig:sys-overview). The presentation layer is a web
   caption: [Architecture of the system],
 ) <sys-overview>
 
-A question travels through the system as follows. The browser sends it to the backend, where an LLM pipeline checks the intent of the question, grounds it in a description of the schema and generates a PostGIS query. The query is validated and executed on the database under a read-only role. If the database returns an error or no rows, a correction loop asks the model for a better query. The resulting rows are converted into a GeoJSON answer layer, which the map draws above the base layers together with an explanation and the SQL. The decision tools reuse the same database through their own endpoints.
+Section @qe-method follows a question through these layers. The decision tools reuse the same database through their own endpoints.
 
 == Requirements
 
@@ -47,7 +47,7 @@ Functional requirements. The system shall:
 
 Non-functional requirements. Answers must be verifiable (no place or number is invented by the model); generated SQL must never be able to modify data; the application must start and report errors cleanly when the database or the LLM is unavailable; and the whole stack must be reproducible on a standard computer with open-source software.
 
-== Methodology of the Query Engine
+== Methodology of the Query Engine <qe-method>
 
 The query engine is a pipeline of focused steps (@fig:qe-pipeline). Each LLM call has a narrow job and a fixed output format.
 
@@ -285,7 +285,7 @@ The ETL pipeline loads one city at a time and each layer runs independently, so 
 
 == User Interface Design
 
-The main workspace is a full-screen vector-tile map. The layers are defined in one registry, so adding a layer is a single entry. The current layers, in their groups, are administrative boundaries; the road network and transit stops (coloured by mode); businesses and points of interest (coloured by category); real-estate listings; and the area-level safety score (red for lower, amber for medium and green for higher safety). Each layer can be switched on and off and has an opacity control and a legend.
+The main workspace is a full-screen vector-tile map. The current layers, in their groups, are administrative boundaries; the road network and transit stops (coloured by mode); businesses and points of interest (coloured by category); real-estate listings; and the area-level safety score (red for lower, amber for medium and green for higher safety). Each layer can be switched on and off and has an opacity control and a legend.
 
 The query bar sits on the map. A question returns an answer layer drawn above the base layers, with the explanation and the generated SQL in a side panel. A button lets the user click any point on the map to open the evaluation panel, which has the site report, a Competition tab and a Cost-to-open tab. Competitors are drawn as red dots and suggested spots as numbered green markers. Locations can be pinned and compared in a comparison panel. Clicking any feature on the map shows its attributes.
 

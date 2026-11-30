@@ -95,19 +95,19 @@ Decision services. The three decision services described in Chapter 3 (the locat
 The interface is a single-page React application built with Vite. The main page, the Studio, contains the map and its panels:
 
 - Map canvas and layers. MapLibre GL draws the base map and the vector-tile layers from Martin. The layers are described in one registry file, in which each entry gives the source, the paint rules (for example, transit stops coloured by mode and points of interest coloured by category), the legend and whether the layer is visible at start. A layer panel reads the same registry to build the toggles and opacity sliders.
-- Query bar. The bar sends the question to `/nlquery` and draws the returned GeoJSON as a new layer above the base layers. A side panel shows the explanation and the SQL, and shows a follow-up question when the engine asks for one.
-- Evaluation panel. A button lets the user pick a point on the map. The panel then shows the site report, a Competition tab and a Cost-to-open tab, and the radius can be changed. Competitors are drawn as red dots and the suggested spots as numbered green markers.
-- Comparison panel. Up to three evaluated locations can be pinned and compared side by side.
+- Query bar. The bar sends the question to `/nlquery`, adds the returned GeoJSON as a map layer, and shows a follow-up question when the engine asks for one.
+- Evaluation panel. For the picked point it calls the site, competition and cost endpoints; the radius can be changed.
+- Comparison panel. It holds up to three pinned locations and calls the site and cost endpoints for each.
 
 Shared map state is kept in one Zustand store instead of being passed through component properties, and every HTTP call is defined in one API module. The earlier pages of the proof of concept (home, dashboard, crime map and chat query) are kept in the application as the baseline.
 
 == Running the System
 
-The system is started in three steps: the database and tile server with `docker compose up -d`, the backend with Uvicorn on port 8000, and the frontend with the Vite development server on port 3000. A script for Windows starts all three together. Settings such as the database connection strings, the tile server address and the LLM API key are read from environment files, and a template file lists every setting. After the first start the ETL command above loads a city; the tile server is then restarted so that it picks up newly created tables. The `/health` endpoint shows whether the backend can reach the database.
+The system is started in three steps: the database and tile server with `docker compose up -d`, the backend with Uvicorn on port 8000, and the frontend with the Vite development server on port 3000. A script for Windows starts all three together. Settings such as the database connection strings, the tile server address and the LLM API key are read from environment files, and a template file lists every setting. After the first start the ETL command above loads a city; the tile server is then restarted so that it picks up newly created tables.
 
 == Verification
 
 The project has no automated unit-test suite. Verification was done in the following ways:
 
 - Benchmark script. The query-accuracy benchmark in the evaluation folder has a lint mode that checks the question set without a database or an LLM, and a gold-validation mode that executes every hand-written gold query on the database without an LLM. The full benchmark then compares the engine with its ablations and with the direct-LLM baseline (Chapter 5).
-- Health check and manual testing. The backend has a `/health` endpoint that reports whether it can reach the database. The endpoints and the interface were exercised by hand against the loaded Mumbai data; the screenshots in Chapter 5 come from such runs.
+- Manual testing. After a `/health` check, the endpoints and the interface were exercised by hand against the loaded Mumbai data; the screenshots in Chapter 5 come from such runs.

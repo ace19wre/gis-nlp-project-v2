@@ -71,7 +71,7 @@ The cost-to-open tab produces a full cost report (@fig:business-plan and @fig:bu
   caption: [Cost-to-open report, continued: capital needed to start, modelled revenue scenarios and the assumptions used.],
 ) <business-plan-2>
 
-The cost report also shows a limitation that Chapter 6 lists. The summary paragraph under the headline figures is written by the LLM, and in this run it quotes an upfront capital and a monthly expense that do not match the itemised totals below it. The itemised lines are the ones that are summed by the program; the text is not reconciled with them. This cost report comes from a different run from the comparison in @fig:compare-tab, so its start-up cost, profit and payback differ from the Vikhroli column there. The size of that difference, with a similar rent in both runs, is consistent with the run-to-run variability of the LLM-produced line items, and it is the reason the report treats the measured site attributes as more reliable than the modelled business figures.
+The cost report also shows a limitation that Chapter 6 lists. The summary paragraph under the headline figures is written by the LLM, and in this run it quotes an upfront capital and a monthly expense that do not match the itemised totals below it. The itemised lines are the ones that are summed by the program; the text is not reconciled with them. This cost report comes from a different run from the comparison in @fig:compare-tab, so its start-up cost, profit and payback differ from the Vikhroli column there. The size of that difference, with a similar rent in both runs, is consistent with the run-to-run variability of the LLM-produced line items.
 
 == Benchmark of the Query Engine
 
