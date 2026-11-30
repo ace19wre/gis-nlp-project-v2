@@ -49,7 +49,7 @@ A question such as "hospitals within 1 km of a metro station" is turned into a s
   caption: [Comparison of Kanjurmarg (A) and Vikhroli (B) for a standard-tier cafe. The site rows are measured within 1.5 km. Rent, start-up cost, revenue, profit and payback are modelled estimates from a single run.],
 ) <compare-tab>
 
-The cost-to-open tab produces a full business plan (@fig:business-plan and @fig:business-plan-2). For an 800 square foot standard-tier cafe at Vikhroli it lists the one-time costs, the monthly costs, the capital needed to start, three revenue scenarios and the assumptions used. In this run the one-time setup comes to about 51.2 lakh rupees, the monthly running cost to about 4.8 lakh, and the base scenario gives a payback of 12.8 months. The rent line is derived from the sale prices of 3,410 nearby listings, and the report states that it is a derived value and not a listed rent.
+The cost-to-open tab produces a full cost report (@fig:business-plan and @fig:business-plan-2). For an 800 square foot standard-tier cafe at Vikhroli it lists the one-time costs, the monthly costs, the capital needed to start, three revenue scenarios and the assumptions used. In this run the one-time setup comes to about 51.2 lakh rupees, the monthly running cost to about 4.8 lakh, and the base scenario gives a payback of 12.8 months. The rent line is derived from the sale prices of 3,410 nearby listings, and the report states that it is a derived value and not a listed rent.
 
 #figure(
   placement: auto,
@@ -63,7 +63,7 @@ The cost-to-open tab produces a full business plan (@fig:business-plan and @fig:
   caption: [Cost-to-open report, continued: capital needed to start, modelled revenue scenarios and the assumptions used.],
 ) <business-plan-2>
 
-The plan also shows a limitation that Chapter 6 lists. The summary paragraph under the headline figures is written by the LLM, and in this run it quotes an upfront capital and a monthly expense that do not match the itemised totals below it. The itemised lines are the ones that are summed by the program; the text is not reconciled with them. The plan comes from a different run from the comparison in @fig:compare-tab, so its start-up cost, profit and payback differ from the Vikhroli column there. The size of that difference, with a similar rent in both runs, is consistent with the run-to-run variability of the LLM-produced line items, and it is the reason the report treats the measured site attributes as more reliable than the modelled business figures.
+The cost report also shows a limitation that Chapter 6 lists. The summary paragraph under the headline figures is written by the LLM, and in this run it quotes an upfront capital and a monthly expense that do not match the itemised totals below it. The itemised lines are the ones that are summed by the program; the text is not reconciled with them. This cost report comes from a different run from the comparison in @fig:compare-tab, so its start-up cost, profit and payback differ from the Vikhroli column there. The size of that difference, with a similar rent in both runs, is consistent with the run-to-run variability of the LLM-produced line items, and it is the reason the report treats the measured site attributes as more reliable than the modelled business figures.
 
 == Benchmark of the Query Engine
 
@@ -92,7 +92,7 @@ The full engine returns exactly the gold layer for 29 of the 39 questions (74.4%
   caption: [Benchmark results on 39 questions, single run],
 ) <bench-results>
 
-Accuracy by category is shown in @fig:bench-category. It is highest for named-area and ranking questions (both 100%) and lowest for listings (25%, one question of four). Ten questions failed. Eight of them come from a row cap and not from a wrong query: the schema notes tell the model to use `LIMIT 500`, so questions whose gold answer is larger than 500 rows are truncated, and joined queries without `DISTINCT` let duplicate rows use up the limit. The other two are over-inclusive category choices: universities were matched together with colleges, and motorways with a pattern broader than the gold road class. We count all ten as failures, but they point to the prompt rules and to the exact-match scoring more than to a lack of spatial reasoning.
+Accuracy by category is shown in @fig:bench-category. It is highest for named-area and ranking questions (both 100%) and lowest for listings (25%, one question of four). Ten questions failed. Seven of them come from a row cap and not from a wrong query: the schema notes tell the model to use `LIMIT 500`, so questions whose gold answer is larger than 500 rows are truncated, and joined queries without `DISTINCT` let duplicate rows use up the limit. Two are over-inclusive category choices: universities were matched together with colleges, and motorways with a pattern broader than the gold road class. The tenth (C04, schools in Bandra near a bus stop) returned 28 of the 35 gold schools without reaching the cap. We count all ten as failures, but most of them point to the prompt rules and to the exact-match scoring more than to a lack of spatial reasoning.
 
 #figure(
   placement: auto,
@@ -116,7 +116,7 @@ For the full configuration in the benchmark, which includes one LLM call and the
 
 == Sensitivity of the Weighted Ranking
 
-The legacy dashboard ranked areas with the weighted sum of @eqt:mcda and hand-picked weights. To test how much its ranking depends on those weights, we ran a sensitivity study on the 40 scored areas. We compared the hand-picked weights with equal weights, rank-order centroid (ROC) weights, AHP weights (consistency ratio 0.011), entropy weights, CRITIC weights and three scenario weight sets (budget, student and premium), and we compared the weighted sum with TOPSIS under the baseline weights. Agreement with the baseline ranking was measured by Kendall's $tau$ and by the overlap of the top five areas. We also perturbed each weight by up to 30% one at a time, and drew 1,000 random weight vectors from a uniform Dirichlet distribution (seed 42) to see how often each area stays in the top five.
+The legacy dashboard ranked areas with the weighted sum of @eqt:mcda and hand-picked weights. To test how much its ranking depends on those weights, we ran a sensitivity study on the 40 scored areas. We compared the hand-picked weights with equal weights, rank-order centroid (ROC) weights @roc, AHP weights @saaty (consistency ratio 0.011), entropy weights based on Shannon's measure @shannon, CRITIC weights @critic and three scenario weight sets (budget, student and premium), and we compared the weighted sum with TOPSIS @hwangyoon under the baseline weights. Agreement with the baseline ranking was measured by Kendall's $tau$ @kendall and by the overlap of the top five areas. We also perturbed each weight by up to 30% one at a time, and drew 1,000 random weight vectors from a uniform Dirichlet distribution (seed 42) to see how often each area stays in the top five.
 
 Stable under small changes to one weight. The worst-case $tau$ for a 30% change in any single weight is 0.90 or higher, lowest for the access weight (@fig:weight-oat).
 

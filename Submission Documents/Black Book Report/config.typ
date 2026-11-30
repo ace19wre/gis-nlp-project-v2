@@ -11,7 +11,7 @@
 #let Stream = "Artificial Intelligence & Data Science"
 #let Stream-Short = "AI-DS"  // printed on the spine, e.g. AI-DS 2026-27/Group-3
 
-#let Group-Number = "1"  // PLACEHOLDER: your group number (printed on the spine)
+#let Group-Number = "1"  // printed on the spine
 
 // --- Students ----------------------------------------------------------------
 // One line per student: (Name, Roll Number, Division, Exam Seat Number)
@@ -24,7 +24,7 @@
 
 // --- Guides ------------------------------------------------------------------
 #let Supervisor-1 = "Dr. Vaishali Wadhe"
-#let Supervisor-1-Designation = "Dean-Industry & Institute Interaction Cell"  // PLACEHOLDER
+#let Supervisor-1-Designation = "Dean-Industry & Institute Interaction Cell"
 #let Supervisor-1-Dept = "AI&DS"
 
 #let Supervisor-2 = ""  // No second guide. Set a name here if one is assigned.

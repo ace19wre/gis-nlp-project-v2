@@ -119,7 +119,7 @@ All spatial data lives in one PostgreSQL 16 database with the PostGIS 3.4 extens
   caption: [Schemas and tables of the spatial database],
 ) <schemas>
 
-The geometry columns of the feature tables have GiST spatial indexes and their `city_id` columns have B-tree indexes; the category column of `poi.place` is indexed for category filters and the locality column of `realestate.listing` has a trigram index for fuzzy name matching. Two points in the design deserve mention:
+The geometry columns of the feature tables have GiST spatial indexes and their `city_id` columns have B-tree indexes; the category column of `poi.place` is indexed for category filters and the locality column of `realestate.listing` has a trigram index for fuzzy name matching. The `demo` and `env` schemas are defined for population and environmental data but are empty in the current instance. Two points in the design deserve mention:
 
 - Neighbourhood gazetteer. OpenStreetMap ward names are administrative codes such as "K/W Ward" and do not contain neighbourhood names like "Bandra". The `crime.area` table has about 40 named neighbourhood points, so the engine uses it to resolve a colloquial area name to a location.
 - Schema catalog. The `meta.schema_catalog` table documents every table and column (34 rows in the current instance) and has a vector column for embedding-based retrieval. The query engine does not read this table at query time; instead the same description is written into the prompt (next section).
@@ -163,7 +163,7 @@ Validation. The text returned by the model is cleaned of any markdown fence and 
 
 Execution. The validated query is wrapped so that the database itself builds a GeoJSON `FeatureCollection` with `ST_AsGeoJSON`, limited to 5,000 features. It runs as `geo_readonly` with a 15 second statement timeout.
 
-Repair. If validation or execution fails, the first line of the error text (at most 400 characters) is sent back to the model with a request for a corrected query. At most two such repairs are made. If a valid query returns zero rows, the model is asked once to loosen the query, for example by using `ILIKE` instead of equality, resolving area names through the gazetteer, or widening the buffer. In total there are at most four attempts. The best successful attempt is kept, preferring one that returned rows, and every attempt is returned to the client so that the interface can show what was tried.
+Repair. If validation or execution fails, the first line of the error text (at most 400 characters) is sent back to the model with a request for a corrected query. If a valid query returns zero rows, the model is asked once to loosen the query, for example by using `ILIKE` instead of equality, resolving area names through the gazetteer, or widening the buffer. In total there are at most four attempts, of which at most one is such a loosening attempt. The best successful attempt is kept, preferring one that returned rows, and every attempt is returned to the client so that the interface can show what was tried.
 
 Explanation agent. The third prompt receives the question, the number of rows and the properties of up to 15 returned features, and writes two to four sentences describing what was found. If the explanation call fails, the engine returns a plain count instead.
 

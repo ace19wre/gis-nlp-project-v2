@@ -22,7 +22,7 @@ The project works with data that describes how people live in a city, so its con
 
 - Public health. The database holds hospitals, clinics, doctors and pharmacies from OpenStreetMap. Questions such as "hospitals within 1 km of a metro station" show how access to healthcare relative to public transport can be examined. Such answers may help an individual find a clinic, and the same query pattern can support a planner's review of access.
 - Safety. The system includes an area-level safety score and risk level for neighbourhoods. A location report places this score next to price, transit and amenities, so safety is considered as part of the decision rather than discovered afterwards. The score is area-level only and describes an area, not a street or a person.
-- Society and economy. Small businesses often decide on a location with little data. A tool that makes demand, competition and cost visible in one place lowers the barrier for owners without analysts. The database, tile server and map libraries are open source and the base data is open; the only external service is the hosted LLM that is called through an API.
+- Society and economy. Small businesses often decide on a location with little data. A tool that makes demand, competition and cost visible in one place lowers the barrier for owners without analysts. The database, tile server and map libraries are open source and the base data is open; the only external service at run time is the hosted LLM that is called through an API.
 - Environment and sustainable development. The transit layer (metro, rail, bus) and the amenity counts let a user see how well a place is served on foot and by public transport. Choosing locations that are close to public transport and daily amenities can reduce the need for long trips, which is consistent with the aims of sustainable and inclusive cities (United Nations Sustainable Development Goal 11). The system does not measure environmental outcomes itself; it makes the relevant spatial facts easy to see.
 - Ethics and responsible use. The system uses open and aggregated data and does not collect personal data. Its cost and revenue figures are modelled estimates and are labelled as such, and the report states that they are planning aids and not financial advice. Every answer carries its SQL, so a reader can check how a result was obtained.
 
@@ -46,7 +46,7 @@ The primary objective is to build a natural-language geospatial query and decisi
 
 The deployed instance is loaded with data for Mumbai: administrative boundaries, roads, transit stops, businesses and points of interest from OpenStreetMap, a 76,000-row house-price dataset, and an area-level crime and safety dataset. Every table carries a city identifier and the loading pipeline is driven by a city polygon, so the design supports other cities, but only Mumbai has been loaded and tested.
 
-The user interface is a desktop web application. Questions are asked in English. The query engine returns one read-only query per question; it does not modify data. The decision tools are intended as planning aids: the measured parts (counts, distances, median prices) come from the database, and the modelled parts (rent, revenue, payback) are labelled as estimates. Real-time data, travel-time catchments and saved user sessions are outside the current scope (Chapter 6 lists them as future work).
+The user interface is a desktop web application. Questions are asked in English. The query engine returns one read-only query per question; it does not modify data. The decision tools are intended as planning aids: the measured parts (counts, distances, median prices) come from the database, and the modelled parts (rent, revenue, payback) are labelled as estimates. Travel-time catchments and saved sites are outside the current scope (Chapter 6 lists them as future work).
 
 == Contributions
 
@@ -55,7 +55,7 @@ The main contributions of this work are:
 + A natural-language to PostGIS query engine that grounds the LLM in a documented schema and returns a GeoJSON layer, an explanation and the executed SQL.
 + A real-data foundation: an ETL pipeline that loads OpenStreetMap, real-estate listings and crime data into one spatial database, designed to work for any city.
 + Decision tools (site evaluation, competition analysis, cost-to-open, location comparison) built on the same data.
-+ An honest account of what is and is not yet validated, with a first benchmark of query accuracy on 39 spatial questions and the evaluation plan for the missing pieces.
++ An account of what is and is not yet validated, with a first benchmark of query accuracy on 39 spatial questions, a sensitivity study of the legacy ranking, and the measurements still missing.
 
 == Organisation of the Report
 

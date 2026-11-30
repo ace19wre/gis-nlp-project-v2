@@ -9,14 +9,14 @@
 
 The system runs on a standard personal computer or laptop.
 
-- Processor: Intel i5 or equivalent (a higher-end processor is recommended).
+- Processor: Intel i5 or equivalent.
 - Memory: at least 8 GB of RAM (16 GB recommended for large datasets).
-- Storage: at least 20 to 50 GB of free space for the OpenStreetMap data and the database.
+- Storage: free disk space for the Docker images, the OpenStreetMap downloads and the database.
 - Network: an internet connection for the LLM API and for geocoding.
 
 == Software Requirements
 
-The stack is primarily open source (@tbl:software). The only external service is the hosted LLM.
+The stack is primarily open source (@tbl:software). The only external service at run time is the hosted LLM; the ETL also calls the public Nominatim geocoder.
 
 #figure(
   {
@@ -88,7 +88,7 @@ Two database engines. The module that creates database connections offers two en
 
 LLM client. All calls to the LLM go through a single module, which also contains a helper that parses the JSON replies of the model safely. Keeping one client makes the model easy to swap and means that prompts and parsing are in one place. Every feature that depends on the LLM has a fallback: the intent and SQL stages report a clear error, the explanation falls back to a row count, and the cost estimator falls back to a size-based heuristic.
 
-Decision services. The three services described in Chapter 3 run their queries with bound parameters and compute the models in Python. The site report queries the nearby listings, the transit stops, the amenities and the nearest safety record. The competition service fetches the points of interest and transit stops around the point once and then computes the competitor list, the demand index and the $5 times 5$ grid scan in memory. The cost estimator combines a median-price query, an LLM call and the revenue model; the revenue part is additive, so a failure there never prevents the cost estimate from being returned.
+Decision services. The three decision services described in Chapter 3 (the location comparison is assembled in the interface from the site and cost endpoints) run their queries with bound parameters and compute the models in Python. The site report queries the nearby listings, the transit stops, the amenities and the nearest safety record. The competition service fetches the points of interest and transit stops around the point once and then computes the competitor list, the demand index and the $5 times 5$ grid scan in memory. The cost estimator combines a median-price query, an LLM call and the revenue model; the revenue part is additive, so a failure there never prevents the cost estimate from being returned.
 
 == Implementation of the Web Interface
 
@@ -111,4 +111,3 @@ The project has no automated unit-test suite. Verification was done in the follo
 
 - Benchmark script. The query-accuracy benchmark in the evaluation folder has a lint mode that checks the question set without a database or an LLM, and a gold-validation mode that executes every hand-written gold query on the database without an LLM. The full benchmark then compares the engine with its ablations and with the direct-LLM baseline (Chapter 5).
 - Health check and manual testing. The backend has a `/health` endpoint that reports whether it can reach the database. The endpoints and the interface were exercised by hand against the loaded Mumbai data; the screenshots in Chapter 5 come from such runs.
-- Minimum checks for a change. The project convention is that the Python modules are syntax-checked, that the frontend passes its build and lint commands, and that `/health` and a real request succeed before a change is accepted.

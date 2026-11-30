@@ -19,6 +19,3 @@ Research paper. A paper that describes this work, "A Natural-Language Geospatial
 #blank-line[Venue (journal or conference):]
 #blank-line[Date:]
 #blank-line[Status (submitted, accepted or published):]
-
-#v(1.5em)
-Certificates. *[Insert the scanned certificates here (paper presentation, competitions, plagiarism report and so on), one per page.]*
