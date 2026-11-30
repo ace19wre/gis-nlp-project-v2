@@ -18,7 +18,8 @@
   set par(justify: false, leading: 0.45em)
   show: lq.set-spine(stroke: 0.6pt + luma(130))
   show: lq.set-grid(stroke: 0.5pt + c-grid)
-  if not grid-x { show: lq.cond-set(lq.grid.with(kind: "x"), stroke: none) }
+  // The rule must sit at this level: inside an `if` block it would end with the block.
+  show: if grid-x { it => it } else { lq.cond-set(lq.grid.with(kind: "x"), stroke: none) }
   body
 }
 
@@ -46,7 +47,7 @@
   let xs = range(cats.len())
   align(center, lq.diagram(
     width: w, height: h,
-    ylim: (0, 104),
+    ylim: (0, 112),
     ylabel: [Exact match (% of questions)],
     yaxis: (..axes-base, ticks: range(0, 101, step: 20).map(v => (v, str(v)))),
     xaxis: (..axes-base, ticks: xs.map(i => (i, rotate(20deg, origin: top + right, reflow: true, cats.at(i))))),
@@ -72,7 +73,7 @@
   lq.diagram(
     width: w, height: h,
     ylim: (0, 108),
-    ylabel: [%],
+    ylabel: [Share (%)],
     yaxis: (..axes-base, ticks: range(0, 101, step: 20).map(v => (v, str(v)))),
     xaxis: (..axes-base, ticks: xs.map(i => (i, labels.at(i)))),
     lq.bar(xs, vals, width: 0.62, fill: (c-orange, c-orange, c-orange, c-blue)),
@@ -108,7 +109,7 @@
     width: w, height: h,
     xlim: (-0.2, 1.45), ylim: (-0.6, n - 0.4),
     xlabel: [Kendall's $tau$ vs hand-picked weights (top-5 overlap)],
-    xaxis: (..axes-base, ticks: range(-1, 7).map(i => (i * 0.2, str(calc.round(i * 0.2, digits: 1))))),
+    xaxis: (..axes-base, ticks: range(-1, 7).map(i => (i * 0.2, if i == 0 { "0" } else { fmt1(i * 0.2).replace("-", "−") }))),
     yaxis: (..axes-base, ticks: items.enumerate().map(((i, it)) => (n - 1 - i, it.name)), subticks: none),
     legend: (position: bottom + right, dy: -2pt, stroke: none, fill: none),
     lq.vlines(0, stroke: 0.6pt + luma(130)),
@@ -138,7 +139,6 @@
     xaxis: (..axes-base, ticks: range(-30, 31, step: 10).map(v => (v, [#v]))),
     yaxis: (..axes-base, ticks: (0.90, 0.92, 0.94, 0.96, 0.98, 1.00).map(v => (v, fmt2(v)))),
     legend: (position: bottom + center, dx: 20pt, dy: -2pt, stroke: none, fill: none),
-    lq.vlines(0, stroke: 0.6pt + luma(130)),
     ..crits.map(((name, col)) => {
       // At 0% change the ranking is the hand-picked one, so tau = 1 by definition.
       let pts = (d.filter(r => r.at(0) == name).map(r => (float(r.at(1)), float(r.at(2)))) + ((0.0, 1.0),)).sorted(key: p => p.at(0))
