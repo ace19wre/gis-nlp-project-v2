@@ -14,7 +14,8 @@
 
 // Shared look: small text, light grid, no mirrored top/right axes.
 #let _look(body, grid-x: false) = {
-  set text(size: 9.5pt, fill: c-ink)
+  set text(size: 9.5pt, fill: c-ink, hyphenate: false)
+  set par(justify: false, leading: 0.45em)
   show: lq.set-spine(stroke: 0.6pt + luma(130))
   show: lq.set-grid(stroke: 0.5pt + c-grid)
   if not grid-x { show: lq.cond-set(lq.grid.with(kind: "x"), stroke: none) }
@@ -26,7 +27,13 @@
 // Two decimals, e.g. 0.9 -> "0.90".
 #let fmt2(v) = {
   let s = str(calc.round(v, digits: 2))
-  if s.len() == 3 { s + "0" } else { s }
+  if not s.contains(".") { s + ".00" } else if s.len() == 3 { s + "0" } else { s }
+}
+
+// One decimal, e.g. 57 -> "57.0".
+#let fmt1(v) = {
+  let s = str(calc.round(v, digits: 1))
+  if s.contains(".") { s } else { s + ".0" }
 }
 
 #let swatch(col) = box(width: 7pt, height: 7pt, fill: col, baseline: 1pt)
@@ -36,20 +43,17 @@
   let d = csv("data/bench_by_category.csv").slice(1)
   let cats = d.map(r => upper(r.at(0).at(0)) + r.at(0).slice(1))
   let full = d.map(r => float(r.at(2)))
-  let norep = d.map(r => float(r.at(3)))
   let xs = range(cats.len())
-  align(center, stack(dir: ttb, spacing: 4pt,
-    [#swatch(c-blue) Full engine #box(width: 12pt) #swatch(c-orange) No repair],
-  lq.diagram(
+  align(center, lq.diagram(
     width: w, height: h,
     ylim: (0, 104),
     ylabel: [Exact match (% of questions)],
     yaxis: (..axes-base, ticks: range(0, 101, step: 20).map(v => (v, str(v)))),
     xaxis: (..axes-base, ticks: xs.map(i => (i, rotate(20deg, origin: top + right, reflow: true, cats.at(i))))),
     legend: none,
-    lq.bar(xs.map(i => i - 0.2), full, width: 0.38, fill: c-blue),
-    lq.bar(xs.map(i => i + 0.2), norep, width: 0.38, fill: c-orange),
-  )))
+    lq.bar(xs, full, width: 0.6, fill: c-blue),
+    ..xs.map(i => lq.place(i, full.at(i) + 2, [#fmt1(full.at(i))%], align: bottom)),
+  ))
 })
 
 // Grounding of the direct-LLM baseline next to the engine's geometry F1.
@@ -72,7 +76,7 @@
     yaxis: (..axes-base, ticks: range(0, 101, step: 20).map(v => (v, str(v)))),
     xaxis: (..axes-base, ticks: xs.map(i => (i, labels.at(i)))),
     lq.bar(xs, vals, width: 0.62, fill: (c-orange, c-orange, c-orange, c-blue)),
-    ..xs.map(i => lq.place(i, vals.at(i) + 2, [#calc.round(vals.at(i))%], align: bottom)),
+    ..xs.map(i => lq.place(i, vals.at(i) + 2, [#fmt1(vals.at(i))%], align: bottom)),
   )
 })
 
@@ -128,17 +132,18 @@
   )
   lq.diagram(
     width: w, height: h,
-    xlim: (-32, 32), ylim: (0.9, 0.995),
+    xlim: (-32, 32), ylim: (0.9, 1.006),
     xlabel: [Change in one criterion's weight (%)],
     ylabel: [Kendall's $tau$ vs hand-picked ranking],
     xaxis: (..axes-base, ticks: range(-30, 31, step: 10).map(v => (v, [#v]))),
-    yaxis: (..axes-base, ticks: (0.90, 0.92, 0.94, 0.96, 0.98).map(v => (v, fmt2(v)))),
+    yaxis: (..axes-base, ticks: (0.90, 0.92, 0.94, 0.96, 0.98, 1.00).map(v => (v, fmt2(v)))),
     legend: (position: bottom + center, dx: 20pt, dy: -2pt, stroke: none, fill: none),
     lq.vlines(0, stroke: 0.6pt + luma(130)),
     ..crits.map(((name, col)) => {
-      let rs = d.filter(r => r.at(0) == name)
+      // At 0% change the ranking is the hand-picked one, so tau = 1 by definition.
+      let pts = (d.filter(r => r.at(0) == name).map(r => (float(r.at(1)), float(r.at(2)))) + ((0.0, 1.0),)).sorted(key: p => p.at(0))
       lq.plot(
-        rs.map(r => float(r.at(1))), rs.map(r => float(r.at(2))),
+        pts.map(p => p.at(0)), pts.map(p => p.at(1)),
         color: col, stroke: 1pt + col, mark: "o", mark-size: 3.2pt, label: name,
       )
     }),

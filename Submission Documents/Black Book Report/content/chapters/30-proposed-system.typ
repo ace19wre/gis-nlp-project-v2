@@ -12,7 +12,7 @@
 The system has three layers (@fig:sys-overview). The presentation layer is a web application built with React and MapLibre GL. It shows a full-screen vector-tile map with a panel of toggleable layers, a natural-language query bar, and panels for evaluating, comparing and costing locations. The application layer is a FastAPI backend. It receives questions and location requests, calls the LLM through a single client module, queries the database and returns JSON and GeoJSON. The data layer is a PostgreSQL database with the PostGIS extension, which holds all spatial data, and the Martin tile server, which publishes the same tables as vector tiles.
 
 #figure(
-  placement: auto,
+  placement: none,
   fletcher.diagram(
     node-stroke: 0.8pt,
     node-shape: rect,
@@ -37,7 +37,7 @@ Section @qe-method follows a question through these layers. The decision tools r
 
 == Requirements
 
-Functional requirements. The system shall:
+#block(sticky: true)[Functional requirements. The system shall:]
 
 + accept a spatial question in plain English and return an answer layer on the map, a short explanation and the SQL that was executed;
 + ask a short follow-up question when the target of a question cannot be determined;

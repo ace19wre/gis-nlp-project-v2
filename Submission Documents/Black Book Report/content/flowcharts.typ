@@ -6,11 +6,19 @@
 #let ok-fill = rgb("#e8f5e9")
 #let ok-stroke = 0.8pt + rgb("#2e7d32")
 
-#let step(pos, body, name, w: 52mm) = node(pos, block(width: w, align(center, text(size: fs, body))), name: name)
-#let stop(pos, body, name, w: 44mm, good: false) = node(pos, block(width: w, align(center, text(size: fs, body))), name: name,
+// Node text: not justified, no hyphenation, single-spaced (the chapter's body style is not
+// meant for short labels inside shapes).
+#let lbl(body) = {
+  set par(justify: false, leading: 0.45em, first-line-indent: 0pt)
+  set text(size: fs, hyphenate: false)
+  body
+}
+
+#let step(pos, body, name, w: 52mm) = node(pos, block(width: w, align(center, lbl(body))), name: name)
+#let stop(pos, body, name, w: 44mm, good: false) = node(pos, block(width: w, align(center, lbl(body))), name: name,
   shape: fletcher.shapes.pill, ..(if good { (fill: ok-fill, stroke: ok-stroke) } else { (:) }))
-#let ask(pos, body, name) = node(pos, text(size: fs, body), name: name, shape: fletcher.shapes.diamond, fill: luma(243))
-#let tag(t) = text(size: 9pt, t)
+#let ask(pos, body, name) = node(pos, align(center, lbl(body)), name: name, shape: fletcher.shapes.diamond, fill: luma(243), inset: 7pt)
+#let tag(t) = { set par(justify: false, leading: 0.45em); text(size: 9pt, hyphenate: false, t) }
 
 #let _base = (
   node-stroke: 0.8pt,
@@ -123,7 +131,7 @@
   step((1, 6), [Totals: one-time cost (with a 6-month deposit), monthly cost, working capital (3 months)], <tot>, w: 52mm),
   step((1, 7), [Customers/day = (area/100) × benchmark per 100 sq ft × footfall × competition factor; revenue = customers × average ticket × 30], <rev>, w: 52mm),
   step((1, 8), [Three scenarios (×0.7, ×1.0, ×1.3): daily customers, revenue, profit and payback. Break-even revenue and break-even customers/day are computed once.], <scen>, w: 52mm),
-  stop((1, 9), [Return the plan], <out>, w: 36mm, good: true),
+  stop((1, 9), [Return the cost report], <out>, w: 36mm, good: true),
   edge(<in>, <med>, "-|>"),
   edge(<med>, <found>, "-|>"),
   edge(<found>, <rent>, "-|>", label: tag[Yes], label-side: left),

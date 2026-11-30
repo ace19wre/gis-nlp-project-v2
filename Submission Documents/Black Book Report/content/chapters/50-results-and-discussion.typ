@@ -105,7 +105,7 @@ Accuracy by category is shown in @fig:bench-category. It is highest for named-ar
 #figure(
   placement: auto,
   fig-category(),
-  caption: [Exact-match accuracy by question category. The first-attempt-only configuration is identical to the full engine because no repair was needed.],
+  caption: [Exact-match accuracy of the full engine by question category (the first-attempt-only configuration is identical).],
 ) <bench-category>
 
 === The direct-LLM baseline
