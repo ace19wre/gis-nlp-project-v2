@@ -30,7 +30,7 @@
 // ---------------------------------------------------------------- query engine, control flow of one question
 #let fc-query-flow() = fletcher.diagram(
   .._base,
-  spacing: (8mm, 8mm),
+  spacing: (16mm, 8mm),
   stop((0, 0), [Question received], <q>),
   step((0, 1), [Intent check (LLM)], <intent>, w: 34mm),
   stop((1, 1), [Could not interpret the question], <nointent>, w: 40mm),
@@ -47,7 +47,7 @@
   step((0, 7), [Explain the result (LLM); fall back to a row count], <expl>, w: 44mm),
   stop((0, 8), [Return layer, explanation, SQL and attempts], <done>, w: 50mm, good: true),
   edge(<q>, <intent>, "-|>"),
-  edge(<intent>, <nointent>, "-|>", label: tag[LLM call fails], label-side: right, label-pos: 0.4),
+  edge(<intent>, <nointent>, "-|>", label: tag[LLM call\ fails], label-side: left, label-pos: 0.5),
   edge(<intent>, <clear>, "-|>"),
   edge(<clear>, <follow>, "-|>", label: tag[No], label-side: left),
   edge(<clear>, <gen>, "-|>", label: tag[Yes], label-side: right),
