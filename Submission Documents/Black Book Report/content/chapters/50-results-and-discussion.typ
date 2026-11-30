@@ -35,6 +35,14 @@ Compared with the proof of concept, the new workspace replaces invented coordina
 
 A question such as "hospitals within 1 km of a metro station" is turned into a spatial SQL query, executed on the database and drawn as an answer layer, with the explanation and the SQL available in the side panel. Clicking a location opens a site report with price, access, amenity and safety information, and the Competition and Cost-to-open tabs extend it to a business decision.
 
+@fig:nlquery shows the first of these questions in the workspace. The engine wrote one query on its first attempt, with no repair: it joins health facilities to metro stops within 1 km. The answer layer holds 500 rows, which is the row cap; because a facility near two stations appears once for each, these rows cover 421 distinct places, and without the cap the same query finds 882 facilities. Following the schema notes, "hospital" is read as hospitals, clinics and doctors, and the explanation itself points this out and suggests a stricter filter. The same row-cap effect explains most of the benchmark failures described below.
+
+#figure(
+  placement: auto,
+  image("/content/images/fig_nlquery.jpg", width: 100%),
+  caption: [Answer to "hospitals within 1 km of a metro station": the answer layer in yellow, with the explanation and the generated SQL in the panel above the map.],
+) <nlquery>
+
 @fig:competition-tab shows this for a cafe at Vikhroli. The competition tab finds four cafes within 1.5 km, the nearest 1.3 km away, so the spot has no competitor within 1 km and a low saturation label. The catchment demand index is 78 out of 100. The tab also suggests two lower-competition spots (green markers), one 1.4 km away with demand 54 and one 675 m away with demand 35, each with no competitor within 500 m. The comparison panel (@fig:compare-tab) puts the Vikhroli spot (B) next to Kanjurmarg (A). The measured rows differ in ways a decision maker can use: the nearest metro or rail stop is 719 m from B and 929 m from A, B has 172 amenities within 1.5 km against 46 for A, and A has the higher safety score (82 against 74). Both sites have the same median price per square foot (about 19,000 rupees) and neither has a competitor within 1 km.
 
 #figure(
@@ -92,7 +100,7 @@ The full engine returns exactly the gold layer for 29 of the 39 questions (74.4%
   caption: [Benchmark results on 39 questions, single run],
 ) <bench-results>
 
-Accuracy by category is shown in @fig:bench-category. It is highest for named-area and ranking questions (both 100%) and lowest for listings (25%, one question of four). Ten questions failed. Seven of them come from a row cap and not from a wrong query: the schema notes tell the model to use `LIMIT 500`, so questions whose gold answer is larger than 500 rows are truncated, and joined queries without `DISTINCT` let duplicate rows use up the limit. Two are over-inclusive category choices: universities were matched together with colleges, and motorways with a pattern broader than the gold road class. The tenth (C04, schools in Bandra near a bus stop) returned 28 of the 35 gold schools without reaching the cap. We count all ten as failures, but most of them point to the prompt rules and to the exact-match scoring more than to a lack of spatial reasoning.
+Accuracy by category is shown in @fig:bench-category. It is highest for named-area and ranking questions (both 100%) and lowest for listings (25%, one question of four). Ten questions failed. Eight of them come from a row cap and not from a wrong query: the schema notes tell the model to use `LIMIT 500`, so questions whose gold answer is larger than 500 rows are truncated, and joined queries without `DISTINCT` let duplicate rows use up the limit. In C04 (schools in Bandra near a bus stop), for example, each school is joined to both Bandra gazetteer points and to every bus stop within 500 m, which gives 693 rows for 35 schools; the alphabetical cut at 500 rows drops seven of them, and without the limit the same query returns exactly the gold answer. The other two are over-inclusive category choices: universities were matched together with colleges, and motorways with a pattern broader than the gold road class. We count all ten as failures, but most of them point to the prompt rules and to the exact-match scoring more than to a lack of spatial reasoning.
 
 #figure(
   placement: auto,

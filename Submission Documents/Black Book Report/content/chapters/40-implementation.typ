@@ -11,7 +11,7 @@ The system runs on a standard personal computer or laptop.
 
 - Processor: Intel i5 or equivalent.
 - Memory: at least 8 GB of RAM (16 GB recommended for large datasets).
-- Storage: free disk space for the Docker images, the OpenStreetMap downloads and the database.
+- Storage: about 1.5 GB of free space. The Docker images take about 1.2 GB and the loaded Mumbai database about 0.2 GB on disk.
 - Network: an internet connection for the LLM API and for geocoding.
 
 == Software Requirements
