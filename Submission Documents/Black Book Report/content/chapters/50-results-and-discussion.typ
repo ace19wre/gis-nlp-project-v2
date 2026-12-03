@@ -35,7 +35,7 @@ Compared with the proof of concept, the new workspace replaces invented coordina
 
 A question such as "hospitals within 1 km of a metro station" is turned into a spatial SQL query, executed on the database and drawn as an answer layer, with the explanation and the SQL available in the side panel. Clicking a location opens a site report with price, access, amenity and safety information, and the Competition and Cost-to-open tabs extend it to a business decision.
 
-@fig:nlquery shows the first of these questions in the workspace. The engine wrote one query on its first attempt, with no repair: it joins health facilities to metro stops within 1 km. The answer layer holds 500 rows, which is the row cap; because a facility near two stations appears once for each, these rows cover 421 distinct places, and without the cap the same query finds 882 facilities. Following the schema notes, "hospital" is read as hospitals, clinics and doctors, and the explanation itself points this out and suggests a stricter filter. The same row-cap effect explains most of the benchmark failures described below.
+@fig:nlquery shows the first of these questions in the workspace. The engine wrote one query on its first attempt, with no repair: it joins health facilities to metro stops within 1 km. The answer layer has 500 rows, which is exactly the row cap. A facility close to two stations appears twice, so those 500 rows are only 421 distinct places; with the cap removed, the same query returns 882 facilities. The schema notes tell the model to read "hospital" as hospitals, clinics and doctors, and the explanation says so itself and suggests a stricter filter. Most of the benchmark failures below come from this same row cap.
 
 #figure(
   placement: auto,
@@ -52,12 +52,12 @@ A question such as "hospitals within 1 km of a metro station" is turned into a s
   caption: [Answer to "hospitals within 1 km of a metro station"],
 ) <nlquery>
 
-@fig:competition-tab shows this for a cafe at Vikhroli. The competition tab finds four cafes within 1.5 km, the nearest 1.3 km away, so the spot has no competitor within 1 km and a low saturation label. The catchment demand index is 78 out of 100. The tab also suggests two lower-competition spots (green markers), one 1.4 km away with demand 54 and one 675 m away with demand 35, each with no competitor within 500 m. The comparison panel (@fig:compare-tab) puts the Vikhroli spot (B) next to Kanjurmarg (A). The measured rows differ in ways a decision maker can use: the nearest metro or rail stop is 719 m from B and 929 m from A, B has 172 amenities within 1.5 km against 46 for A, and A has the higher safety score (82 against 74). Both sites have the same median price per square foot (about 19,000 rupees) and neither has a competitor within 1 km.
+@fig:competition-tab is the Competition tab for a cafe at Vikhroli. Four cafes lie within 1.5 km and the nearest is 1.3 km away, so there is no competitor within 1 km and the saturation label is low. Demand comes out at 78 out of 100. Two lower-competition spots are suggested (green markers): one 1.4 km away with demand 54, and one 675 m away with demand 35, each without a competitor inside 500 m. In the comparison panel (@fig:compare-tab) this Vikhroli spot is B and Kanjurmarg is A. The nearest metro or rail stop is 719 m from B and 929 m from A. B has 172 amenities within 1.5 km to A's 46, while A scores higher on safety (82 to 74). The median price per square foot is about 19,000 rupees at both sites, and neither has a competitor within 1 km.
 
 #figure(
   placement: auto,
   image("/content/images/fig_competition.jpg", width: 100%),
-  caption: [Competition tab for a cafe at Vikhroli (B), 1.5 km radius: competitors in red, suggested spots in green, with the catchment demand index and the nearest competitors in the side panel.],
+  caption: [Competition tab, cafe at Vikhroli (B), 1.5 km radius. Red dots are competitors and green markers are suggested spots; the side panel lists the demand index and the nearest competitors.],
 ) <competition-tab>
 
 #figure(
@@ -66,7 +66,7 @@ A question such as "hospitals within 1 km of a metro station" is turned into a s
   caption: [Comparison of Kanjurmarg (A) and Vikhroli (B) for a standard-tier cafe. The site rows are measured within 1.5 km. Rent, start-up cost, revenue, profit and payback are modelled estimates from a single run.],
 ) <compare-tab>
 
-The cost-to-open tab produces a full cost report (@fig:business-plan and @fig:business-plan-2). For an 800 square foot standard-tier cafe at Vikhroli it lists the one-time costs, the monthly costs, the capital needed to start, three revenue scenarios and the assumptions used. In this run the one-time setup comes to about 51.2 lakh rupees, the monthly running cost to about 4.8 lakh, and the base scenario gives a payback of 12.8 months. The rent line is derived from the sale prices of 3,410 nearby listings, and the report states that it is a derived value and not a listed rent.
+@fig:business-plan and @fig:business-plan-2 show the report from the Cost-to-open tab for an 800 square foot standard-tier cafe at Vikhroli. It has the one-time costs, the monthly costs, the capital needed to start, three revenue scenarios and the assumptions behind them. This run put the one-time setup at about 51.2 lakh rupees and the monthly running cost at about 4.8 lakh, with a payback of 12.8 months in the base scenario. Rent comes from the sale prices of 3,410 listings nearby, and the report labels it as a derived value.
 
 #figure(
   placement: auto,
@@ -77,10 +77,10 @@ The cost-to-open tab produces a full cost report (@fig:business-plan and @fig:bu
 #figure(
   placement: auto,
   image("/content/images/fig_plan_2.jpg", width: 82%),
-  caption: [Cost-to-open report, continued: capital needed to start, modelled revenue scenarios and the assumptions used.],
+  caption: [Cost-to-open report, second part: start-up capital, the three revenue scenarios (modelled) and the assumptions.],
 ) <business-plan-2>
 
-The cost report also shows a limitation that Chapter 6 lists. The summary paragraph under the headline figures is written by the LLM, and in this run it quotes an upfront capital and a monthly expense that do not match the itemised totals below it. The itemised lines are the ones that are summed by the program; the text is not reconciled with them. This cost report comes from a different run from the comparison in @fig:compare-tab, so its start-up cost, profit and payback differ from the Vikhroli column there. The size of that difference, with a similar rent in both runs, is consistent with the run-to-run variability of the LLM-produced line items.
+This report has a problem, listed among the limitations in Chapter 6. The summary paragraph under the headline figures is written by the LLM, and in this run it quotes an upfront capital and a monthly expense that do not match the itemised totals below it. The itemised lines are the ones that are summed by the program; the text is not reconciled with them. This cost report comes from a different run from the comparison in @fig:compare-tab, so its start-up cost, profit and payback differ from the Vikhroli column there. The size of that difference, with a similar rent in both runs, is consistent with the run-to-run variability of the LLM-produced line items.
 
 == Benchmark of the Query Engine
 
@@ -90,11 +90,11 @@ The benchmark contains 39 spatial questions in six categories: filters (10), pro
 
 Three configurations are compared. The full engine is the system as shipped. The first attempt only configuration is the same engine restricted to its first generation attempt; it is obtained by re-executing the first SQL of each full run, which makes it a paired comparison. The direct-LLM baseline models the proof of concept: the model names places and coordinates without a database. The baseline returns no SQL, so it is scored on grounding instead: the share of returned names that exist in the database and the share of returned points that lie near a real feature.
 
-The results are from a single run on 7 October 2026 with `openai/gpt-oss-120b` and default sampling. The intent-check and explanation calls were skipped in the benchmark, because they do not change the SQL.
+The results are from a single run on 7 October 2026 with `openai/gpt-oss-120b` and default sampling. The benchmark skipped the intent-check and explanation calls; neither affects the SQL that is generated.
 
 === Accuracy of the engine
 
-The full engine returns exactly the gold layer for 29 of the 39 questions (74.4%, geometry F1 88.4%), and every generated query executed and returned rows (@tbl:bench-results). The repair stage was never triggered: all 39 first attempts executed and returned rows, so the first-attempt-only configuration scores identically, and this benchmark shows no benefit from repair.
+On 29 of the 39 questions the full engine returns exactly the gold layer (74.4%; geometry F1 88.4%). All generated queries executed and returned rows (@tbl:bench-results). Repair therefore never ran. Since all 39 first attempts already succeeded, the first-attempt-only configuration gets the same scores, and this benchmark cannot show what repair adds.
 
 #figure(
   table(
@@ -109,7 +109,7 @@ The full engine returns exactly the gold layer for 29 of the 39 questions (74.4%
   caption: [Benchmark results on 39 questions, single run],
 ) <bench-results>
 
-Accuracy by category is shown in @fig:bench-category. It is highest for named-area and ranking questions (both 100%) and lowest for listings (25%, one question of four). Ten questions failed. Eight of them come from a row cap and not from a wrong query: the schema notes tell the model to use `LIMIT 500`, so questions whose gold answer is larger than 500 rows are truncated, and joined queries without `DISTINCT` let duplicate rows use up the limit. In C04 (schools in Bandra near a bus stop), for example, each school is joined to both Bandra gazetteer points and to every bus stop within 500 m, which gives 693 rows for 35 schools; the alphabetical cut at 500 rows drops seven of them, and without the limit the same query returns exactly the gold answer. The other two are over-inclusive category choices: universities were matched together with colleges, and motorways with a pattern broader than the gold road class. We count all ten as failures, but most of them point to the prompt rules and to the exact-match scoring more than to a lack of spatial reasoning.
+Accuracy by category is shown in @fig:bench-category. Named-area and ranking questions score 100%; listings score lowest, at 25% (one question of four). Of the ten failed questions, eight failed because of the row cap while the query itself was right. The schema notes ask for `LIMIT 500`, which truncates any gold answer above 500 rows, and a join without `DISTINCT` spends part of that limit on duplicates. C04 (schools in Bandra near a bus stop) shows both. Each school joins to the two Bandra gazetteer points and to every bus stop within 500 m, giving 693 rows for 35 schools. The cut at 500 rows is alphabetical and drops seven schools; without the limit the query returns exactly the gold answer. The two remaining failures picked too broad a category: colleges came back along with universities, and the motorway pattern matched more than the gold road class. All ten are counted as failures here, though most of them come from the prompt rules and from exact-match scoring and say little about the model's spatial reasoning.
 
 #figure(
   placement: auto,
@@ -119,7 +119,7 @@ Accuracy by category is shown in @fig:bench-category. It is highest for named-ar
 
 === The direct-LLM baseline
 
-The direct-LLM baseline gives a very different picture (@fig:bench-baseline). Only 19.5% of the place names it returned exist in the database, 57.0% of its coordinates lie within 150 m of some real feature, and only 10.6% lie within 200 m of a feature in the gold answer. The coordinate figure is generous, because Mumbai is dense and a random point is often near some point of interest, so the other two figures are more informative. The baseline also returns no SQL, so none of its answers can be checked.
+@fig:bench-baseline shows the direct-LLM baseline. Of the place names it returned, 19.5% exist in the database. 57.0% of its coordinates fall within 150 m of some real feature, but only 10.6% fall within 200 m of a feature in the gold answer. The coordinate figure is generous, because Mumbai is dense and a random point is often near some point of interest, so the other two figures are more informative. The baseline also returns no SQL, so none of its answers can be checked.
 
 #figure(
   placement: auto,
@@ -133,7 +133,7 @@ For the full configuration in the benchmark, which includes one LLM call and the
 
 == Sensitivity of the Weighted Ranking
 
-The legacy dashboard ranked areas with the weighted sum of @eqt:mcda and hand-picked weights. To test how much its ranking depends on those weights, we ran a sensitivity study on the 40 scored areas. We compared the hand-picked weights with equal weights, rank-order centroid (ROC) weights @roc, AHP weights @saaty (consistency ratio 0.011), entropy weights based on Shannon's measure @shannon, CRITIC weights @critic and three scenario weight sets (budget, student and premium), and we compared the weighted sum with TOPSIS @hwangyoon under the baseline weights. Agreement with the baseline ranking was measured by Kendall's $tau$ @kendall and by the overlap of the top five areas. We also perturbed each weight by up to 30% one at a time, and drew 1,000 random weight vectors from a uniform Dirichlet distribution (seed 42) to see how often each area stays in the top five.
+The legacy dashboard ranked areas with the weighted sum of @eqt:mcda and hand-picked weights. To test how much its ranking depends on those weights, we ran a sensitivity study on the 40 scored areas. We compared the hand-picked weights with equal weights, rank-order centroid (ROC) weights @roc, AHP weights @saaty (consistency ratio 0.011), entropy weights based on Shannon's measure @shannon, CRITIC weights @critic and three scenario weight sets (budget, student and premium). TOPSIS @hwangyoon was also run with the baseline weights as an alternative to the weighted sum. Kendall's $tau$ @kendall and the overlap of the top five areas measured agreement with the baseline ranking. Separately, each weight was changed by up to 30% one at a time, and 1,000 random weight vectors were drawn from a uniform Dirichlet distribution (seed 42) to count how often each area stays in the top five.
 
 Stable under small changes to one weight. The worst-case $tau$ for a 30% change in any single weight is 0.90 or higher, lowest for the access weight (@fig:weight-oat).
 
@@ -151,7 +151,7 @@ Not stable under a change of weighting scheme. AHP, ROC and the premium scenario
   caption: [One-at-a-time sensitivity: Kendall's $tau$ against the hand-picked ranking when one criterion's weight is changed by up to 30%, the others being renormalised.],
 ) <weight-oat>
 
-The weights therefore encode a preference, not a neutral measurement, which is one reason the new workspace uses measured spatial queries in place of this fixed ranking. These results describe the 40-area scored dataset and should not be read as evidence about real-world site quality.
+The choice of weights is therefore a preference built into the ranking. This is one reason the new workspace answers with measured spatial queries and drops the fixed ranking. The study used the 40-area scored dataset, and its results say nothing about how good these sites are in reality.
 
 == Evaluation Status
 
@@ -175,8 +175,8 @@ The weights therefore encode a preference, not a neutral measurement, which is o
 
 == Discussion
 
-Grounding the model in a documented schema and returning the executed SQL changes the nature of the interface: answers can be checked, reproduced and corrected. The contrast with the baseline is large. When the model has to name places itself, fewer than one in five of the names it gives exist in the database, whereas the engine returns the gold layer for about three questions in four and its failures are explainable. The decision tools show that the same data supports practical questions, such as comparing three candidate shop locations on price, access, safety and competition.
+The main result is that a person with no GIS training can now get answers that used to need it. A shop owner can type a question, see the answer on the map, and open a site report, a competition analysis, a cost estimate and a comparison of up to three locations, without writing a query or setting up a layer. The SQL is shown next to each answer, so anyone can see where an answer came from and run it again. The benchmark supports this. When the model had to name places itself, fewer than one in five of its names were in the database; the engine returned the gold layer for about three questions in four, and each of its failures has a known cause.
 
-The main weakness of the current work is evaluation. The benchmark is small, was run once, and did not exercise the repair stage, so we cannot say how much repair helps or how the engine behaves on harder questions. The safeguards (a read-only role, a statement timeout, a row cap and a single-statement check) limit the damage a malformed query can do, but they have not been tested against adversarial input.
+Evaluation is the weakest part of the work. The benchmark is small, was run once and never used the repair stage, so we cannot say how much repair helps or how the engine does on harder questions. The safeguards (a read-only role, a statement timeout, a row cap and a single-statement check) limit the damage a malformed query can do, but they have not been tested against adversarial input.
 
 Cost and revenue estimates inherit the approximations in the rent model, the per-type benchmarks and the LLM-produced line items, and should be treated as planning aids. Because those line items are regenerated on each run, the same site can receive different start-up and payback figures. The measured site attributes (counts, distances, median prices and safety scores) are therefore more reliable than the modelled business figures, and the interface and the report both label which is which.

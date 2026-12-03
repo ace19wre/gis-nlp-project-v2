@@ -9,7 +9,7 @@
 
 == System Overview
 
-The system has three layers (@fig:sys-overview). The presentation layer is a web application built with React and MapLibre GL. It shows a full-screen vector-tile map with a panel of toggleable layers, a natural-language query bar, and panels for evaluating, comparing and costing locations. The application layer is a FastAPI backend. It receives questions and location requests, calls the LLM through a single client module, queries the database and returns JSON and GeoJSON. The data layer is a PostgreSQL database with the PostGIS extension, which holds all spatial data, and the Martin tile server, which publishes the same tables as vector tiles.
+The system has three layers (@fig:sys-overview). The presentation layer is a React web application that draws a full-screen vector-tile map with MapLibre GL. The layer panel, the natural-language query bar and the panels used to evaluate, compare and cost a location all sit on top of this map. The application layer is a FastAPI backend: it takes a question or a location request, calls the LLM (always through one client module), runs its own queries on the database and sends back JSON or GeoJSON. At the bottom is the data layer. PostgreSQL with the PostGIS extension holds every spatial table, and the Martin tile server reads those same tables and publishes them as vector tiles.
 
 #figure(
   placement: none,
@@ -79,9 +79,9 @@ The query engine is a pipeline of focused steps (@fig:qe-pipeline). Each LLM cal
 
 + User input. The user types a spatial question, either exploratory ("hospitals within 1 km of a metro station") or decision-oriented.
 + Intent check. A first LLM call decides whether the question is a clear spatial query and labels its task type (filter, proximity, ranking, aggregation, site selection or other). If the target is genuinely unknowable, for example "best place?", the system returns a short follow-up question instead of running a query.
-+ Schema grounding and SQL generation. The second call receives a compact description of the queryable schema and writes one PostGIS query. Because the model can only reference tables and columns that exist, it cannot invent places.
++ Schema grounding and SQL generation. The second call gets a compact description of the queryable schema and has to write one PostGIS query against it. The query can only use the tables and columns in that description, so every place in the answer is a row that already exists in the database.
 + Validation and execution. The query is checked and then executed on the database under a read-only role.
-+ Repair. If the query fails or returns no rows, the error or a hint to loosen the query is sent back to the model, within fixed limits.
++ Repair. When the query fails, the database error goes back to the model; when it returns no rows, a hint to loosen it goes back instead. The number of retries is capped (Section @qe-design).
 + Result generation. The rows are converted into a GeoJSON answer layer, and a third call writes a short explanation based on the rows that were actually returned.
 
 The design follows the multi-agent spatial text-to-SQL approach of Kazazi et al. @spatialt2s in a simplified form: it uses the intent, grounding, generation and execution-review stages, but keeps the stages in one service and uses a fixed schema description instead of retrieval.
@@ -96,7 +96,7 @@ The design follows the multi-agent spatial text-to-SQL approach of Kazazi et al.
 
 == Database Design
 
-All spatial data lives in one PostgreSQL 16 database with the PostGIS 3.4 extension. The data is divided into ten schemas, one per layer group (@tbl:schemas). All geometry is stored in EPSG:4326, and metric operations cast to the `geography` type at query time. Every feature table has a `city_id` column that refers to `core.city`, so one database can hold several cities and every query is scoped to one of them.
+One PostgreSQL 16 database, with PostGIS 3.4, holds all the spatial data. It has ten schemas, one for each group of layers (@tbl:schemas). Geometry is stored in EPSG:4326 throughout; a query that needs metres casts to the `geography` type when it runs. Every feature table has a `city_id` column that refers to `core.city`, so one database can hold several cities and every query is scoped to one of them.
 
 #figure(
   table(
@@ -126,20 +126,20 @@ The geometry columns of the feature tables have GiST spatial indexes and their `
 
 Two database roles are used. The owner role is used by the ETL pipeline and by the decision endpoints. The `geo_readonly` role, which has `SELECT` rights on the data schemas and nothing else, is the only role that executes LLM-generated SQL.
 
-== Query Engine Design
+== Query Engine Design <qe-design>
 
-Intent agent. The first prompt describes the available data and asks for strict JSON with four fields: whether the question is clear, its task type, a one-sentence confirmation or follow-up question, and the entities it mentions. The prompt tells the model to lean towards "clear" and to ask for clarification only when the target is genuinely unknowable.
+Intent agent. `_agent_interpret` sends the first prompt. It tells the model what data exists and asks for strict JSON with four fields: is the question clear, what task type it is, a one-sentence confirmation or follow-up question, and the entities it mentions. The model is told to lean towards "clear" and to ask back only when the target cannot be known at all.
 
-SQL agent. The second prompt contains a compact description of the schema and a set of rules. The description lists each table with its geometry type and the allowed values of its key categorical columns, for example the transit `mode` values and the `poi.place` categories. The rules are:
+SQL agent. The second prompt, sent by `_agent_generate`, holds a compact schema description followed by a list of rules. For each table the description gives the geometry type and the allowed values of the key categorical columns (the transit `mode` values and the `poi.place` categories, for example). The rules are:
 
 - filter every table by `city_id`;
 - businesses and amenities live only in `poi.place`, and transit stops are never amenities;
 - resolve neighbourhood names through the `crime.area` gazetteer with an `ILIKE` match and a distance buffer;
-- return exactly one read-only `SELECT` statement that exposes a geometry column named `geom`;
-- use `geography` casts for distances in metres, match names with `ILIKE`, and use `ORDER BY` with a `LIMIT` of at most 500 when ranking;
+- return exactly one read-only `SELECT`, with its geometry column named `geom`;
+- use `geography` casts for distances in metres and `ILIKE` for names, and when ranking, use `ORDER BY` with a `LIMIT` no higher than 500;
 - never reference a table or column that is not listed.
 
-Validation. The text returned by the model is cleaned of any markdown fence and then checked by a short function (@lst:validate). It must be a single statement that starts with `SELECT` or `WITH`, and it must not contain a data-modifying or definition keyword. The check is deliberately simple; the read-only role is the second, stronger barrier.
+Validation. Any markdown fence around the model's text is stripped first (`_strip_sql`), and then `validate_select` checks what is left (@lst:validate). Only a single statement beginning with `SELECT` or `WITH` gets through, and only if it has no data-modifying or definition keyword. This check is kept simple on purpose. The stronger barrier is the read-only role behind it.
 
 #figure(
   ```python
@@ -165,25 +165,25 @@ Execution. The validated query is wrapped so that the database itself builds a G
 
 Repair. If validation or execution fails, the first line of the error text (at most 400 characters) is sent back to the model with a request for a corrected query. If a valid query returns zero rows, the model is asked once to loosen the query, for example by using `ILIKE` instead of equality, resolving area names through the gazetteer, or widening the buffer. In total there are at most four attempts, of which at most one is such a loosening attempt. The best successful attempt is kept, preferring one that returned rows, and every attempt is returned to the client so that the interface can show what was tried.
 
-Explanation agent. The third prompt receives the question, the number of rows and the properties of up to 15 returned features, and writes two to four sentences describing what was found. If the explanation call fails, the engine returns a plain count instead.
+Explanation agent. `_agent_explain` sends the third prompt with the question, the row count and the properties of at most 15 of the returned features, and the model replies with two to four sentences on what was found. When this call fails, the engine returns a plain count in its place.
 
 == Decision Support Models
 
-The decision tools are built on the same database and are exposed as separate endpoints. They separate what is measured (counts, distances and median prices computed from the data) from what is modelled (rent, revenue and payback), and the interface labels the second kind as estimates.
+Each decision tool has its own endpoint but reads the same database. Counts, distances and median prices are computed from the data and are called measured here. Rent, revenue and payback come from models, and the interface marks these as estimates.
 
 === Site evaluation
 
-For a clicked point and a radius, the report gives the median price per square foot of nearby listings with a typical price band, a comparison with the city median, a breakdown by size band, the nearest metro, rail and bus stops, amenity counts in five groups (healthcare, education, food, banking and shopping), a safety score with a risk level taken from the nearest `crime.area` point, and the best available locality name. Everything in this report is measured.
+The site report takes a clicked point and a radius. From the listings nearby it gives the median price per square foot, a typical price band, how that median compares with the city's, and a split by size band. It then adds the nearest metro, rail and bus stops, amenity counts in five groups (healthcare, education, food, banking and shopping), the safety score and risk level of the nearest `crime.area` point, and the best locality name available. Everything in this report is measured.
 
 === Competition and catchment analysis
 
-Competitors are the points in `poi.place` whose category matches the business type inside the chosen radius $r$ (for a cafe, the category `cafe`). The report gives their count $n$, the nearest one and the density
+A competitor is any `poi.place` point inside the radius $r$ whose category matches the business type; for a cafe that category is `cafe`. The report lists how many there are ($n$), which one is closest, and the density
 
 $ rho = n / (pi r^2) $ <density>
 
-in competitors per square kilometre. A saturation label follows fixed bands: below 5 is low, 5 to 15 moderate, 15 to 30 high and above 30 saturated.
+in competitors per square kilometre. The saturation label comes from fixed bands: under 5 is low, 5 to 15 moderate, 15 to 30 high and over 30 saturated.
 
-The catchment demand index counts the points of interest in five groups and the transit stops inside the radius. Each count $c_k$ is capped at a saturation value $C_k$ (40 for healthcare, 25 for education, 40 for food, 15 for banking, 30 for shopping and 12 for transit stops), so that very dense areas do not dominate, and the capped counts are combined with business-specific weights $w_k$:
+For the catchment demand index, the points of interest inside the radius are counted in five groups and the transit stops are counted as a sixth. Each count $c_k$ is capped at a saturation value $C_k$ (40 for healthcare, 25 for education, 40 for food, 15 for banking, 30 for shopping and 12 for transit stops), so that very dense areas do not dominate, and the capped counts are combined with business-specific weights $w_k$:
 
 $ D = "round"(100 (sum_k w_k min(c_k / C_k, 1)) / (sum_k w_k)) $ <demand>
 
@@ -209,9 +209,9 @@ The estimator takes the business type, a store area $A$ in square feet and a tie
 
 $ R = p_"med" dot 0.005 dot 1.15 dot A $ <rent>
 
-where $p_"med"$ is the median sale price per square foot of listings within 2.5 km, 0.005 is a monthly rent-to-value ratio and 1.15 is a commercial premium. If no listing is found nearby, a city default of 120 rupees per square foot per month is used. The security deposit is six months of rent, and the working capital is three months of the total monthly cost. The remaining line items (interior, furniture, equipment, initial stock, licences, branding, utilities, marketing and staff) are produced by the LLM from a prompt that fixes the rent; if the LLM is unavailable a heuristic fallback based on floor area is used, so the tool never fails.
+where $p_"med"$ is the median sale price per square foot of listings within 2.5 km, 0.005 converts value to monthly rent and 1.15 is the premium for commercial space. With no listing nearby, the rent falls back to a city default of 120 rupees per square foot per month. Six months of rent go to the security deposit, and three months of the total monthly cost to working capital. The LLM writes the other line items (interior, furniture, equipment, initial stock, licences, branding, utilities, marketing and staff), with the rent fixed in its prompt. If the LLM cannot be reached, `_fallback_line_items` estimates them from the floor area and the estimate is still returned.
 
-The revenue model estimates the customers per day $N$ as
+The number of customers per day, $N$, is estimated as
 
 $ N = A / 100 dot beta dot f dot g $ <customers>
 
@@ -268,10 +268,10 @@ where $m'_(i k) = m_(i k)$ for benefit criteria (footfall, youth, access) and $m
 
 == Data Sources and ETL Design
 
-The ETL pipeline loads one city at a time and each layer runs independently, so a failure in one layer does not stop the others. A city is marked ready when its core layers have loaded. The pipeline can be re-run for the same city: each layer first clears that city's rows and then inserts them again.
+The ETL pipeline loads one city per run, and every layer is loaded on its own, so one layer failing does not stop the rest. Once the core layers are in, the city is marked ready. Running the pipeline again for the same city is safe because a layer deletes that city's rows before inserting them again.
 
 - OpenStreetMap. The city polygon is resolved first. Administrative boundaries, the road network (major road classes), transit stops and points of interest are then extracted inside that polygon with OSMnx @osmnx and stored with the city identifier.
-- Real estate. A house-price dataset of about 76,000 rows is loaded. The data has no coordinates, so each distinct region (228 in the current instance) is geocoded once with Nominatim and the result is cached. Every listing is placed at the centre of its region plus a small deterministic offset of up to about 0.006 degrees (roughly 700 m), so that listings of the same region form a readable cloud instead of stacking on one point. Listing positions are therefore indicative of the region and are not property-level.
+- Real estate. The house-price dataset has about 76,000 rows and no coordinates. Each distinct region in it (228 in the current instance) is geocoded once through Nominatim and the result is cached in `etl/cache/geocode.json`. A listing is then placed at its region's centre, shifted by a small deterministic offset of up to about 0.006 degrees (roughly 700 m) so that a region's listings spread into a cloud on the map and do not all sit on one point. The position of a listing therefore only identifies its region.
 - Crime and safety. An area-level dataset gives each of about 40 Mumbai neighbourhoods a safety score from 0 to 100, a risk level and a breakdown by category. It is stored as points and doubles as the neighbourhood gazetteer.
 - Schema catalog. A final step writes the schema description into `meta.schema_catalog`.
 
@@ -285,12 +285,12 @@ The ETL pipeline loads one city at a time and each layer runs independently, so 
 
 == User Interface Design
 
-The main workspace is a full-screen vector-tile map. The current layers, in their groups, are administrative boundaries; the road network and transit stops (coloured by mode); businesses and points of interest (coloured by category); real-estate listings; and the area-level safety score (red for lower, amber for medium and green for higher safety). Each layer can be switched on and off and has an opacity control and a legend.
+The main workspace is a full-screen vector-tile map. Its layers are grouped as administrative boundaries; the road network and the transit stops, coloured by mode; businesses and points of interest, coloured by category; real-estate listings; and the area-level safety score, drawn red, amber or green from lower to higher safety. Every layer has its own on/off switch, opacity control and legend.
 
-The query bar sits on the map. A question returns an answer layer drawn above the base layers, with the explanation and the generated SQL in a side panel. A button lets the user click any point on the map to open the evaluation panel, which has the site report, a Competition tab and a Cost-to-open tab. Competitors are drawn as red dots and suggested spots as numbered green markers. Locations can be pinned and compared in a comparison panel. Clicking any feature on the map shows its attributes.
+The query bar sits on top of the map. An answered question adds its layer above the base layers and opens a side panel with the explanation and the generated SQL. After pressing a button, the user can click any point to open the evaluation panel, with the site report and two more tabs, Competition and Cost-to-open. Competitors show up as red dots and suggested spots as numbered green markers. Pinned locations go into a comparison panel. Clicking any feature on the map shows its attributes.
 
 == Security and Safety Design
 
-Generated SQL is treated as untrusted. Four barriers apply, in this order: the prompt forbids anything but one `SELECT`; the validation function rejects multiple statements and definition or modification keywords; the query runs as the `geo_readonly` role, which can only read; and the statement timeout (15 seconds) and the feature cap (5,000) limit the cost of a bad query. The backend's own queries pass their values as bound parameters. The two checks in front of the database are simple and are not a full SQL parser, which is listed as a limitation in Chapter 6.
+Nothing the model writes is trusted. The generated SQL meets four barriers in order: the prompt forbids anything but one `SELECT`; the validation function rejects multiple statements and definition or modification keywords; the query runs as the `geo_readonly` role, which can only read; and the statement timeout (15 seconds) and the feature cap (5,000) limit the cost of a bad query. The backend's own queries pass their values as bound parameters. The two checks in front of the database are simple and are not a full SQL parser, which is listed as a limitation in Chapter 6.
 
-The backend is written so that it starts when the database or the LLM is unavailable. Endpoints then report the failure instead of crashing, and each LLM-backed feature has a deterministic fallback, as the cost estimator does. Secrets such as the API key are read from environment files and are not stored in the repository.
+The backend is written so that it starts when the database or the LLM is unavailable. Endpoints then report the failure instead of crashing, and each LLM-backed feature has a deterministic fallback (the cost estimator's is the floor-area heuristic above). The Groq API key and other secrets live in `.env` files, which are kept out of the repository.

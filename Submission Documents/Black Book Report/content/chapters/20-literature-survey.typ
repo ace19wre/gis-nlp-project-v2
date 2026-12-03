@@ -2,17 +2,17 @@
 
 == Geospatial Analysis Tools and Web Mapping
 
-Traditional GIS platforms such as ArcGIS and QGIS provide buffering, proximity analysis and spatial querying, but they assume knowledge of spatial concepts, data formats and query languages. Cloud platforms such as Felt and Mapbox improve collaboration and visualization @felt, yet users still drive them through layers, filters and map controls. The layered, shareable web map is therefore a useful interaction model, and our workspace follows it: the user sees toggleable layers with legends on a vector-tile map.
+ArcGIS and QGIS can do buffering, proximity analysis and spatial queries, but the user has to know spatial concepts, data formats and query languages first. Felt and Mapbox moved mapping into the cloud and made it easier to collaborate on and visualise maps @felt. Even there, the user works the map through layers, filters and controls. The layered, shareable web map is still a good way to show results, so our workspace uses it: toggleable layers with legends on a vector-tile map.
 
 == Natural-Language Interfaces to Databases
 
-A natural-language interface to a database maps a question to an executable query. Spider @spider is a large human-labelled dataset for complex, cross-domain semantic parsing and text-to-SQL, designed so that systems are tested on databases they have not seen. BIRD @bird is a larger benchmark, with 12,751 question and SQL pairs over 95 databases of realistic size (33.4 GB in total) from 37 professional domains. Together these benchmarks have driven progress on general text-to-SQL.
+A natural-language interface to a database turns a question into a query that can be run. Spider @spider is a large dataset, labelled by people, for complex cross-domain semantic parsing and text-to-SQL; it tests systems on databases they have never seen. BIRD @bird is bigger: 12,751 question and SQL pairs over 95 databases of realistic size (33.4 GB in total) from 37 professional domains. Much of the progress in general text-to-SQL has been driven by these two benchmarks.
 
-Spatial questions add difficulty. The model has to pick the right geometry types, apply spatial predicates and distance functions correctly, and respect coordinate reference systems. Early geospatial interfaces used rule-based mapping from keywords such as "near" and "within" to spatial operations. These work for simple queries but are brittle for ambiguous or compositional ones.
+Spatial questions are harder. The model must choose the right geometry types, use spatial predicates and distance functions correctly, and keep coordinate reference systems straight. Early geospatial interfaces mapped keywords like "near" and "within" to spatial operations with fixed rules. That is enough for simple queries and breaks on ambiguous or compositional ones.
 
 == Large Language Models for Geospatial Tasks
 
-Spatial text-to-SQL with multiple agents. Kazazi et al. @spatialt2s present a multi-agent framework for spatial text-to-SQL. A notable component is an execution-based review stage, in which the generated query is run and the outcome is used to correct it. They report that the stage raises accuracy on their SpatialQueryQA benchmark from 76.7% to 87.7%, an improvement of about 11 points. We follow the same design idea in a simplified form: our engine runs each generated query and uses a database error or an empty result to ask the model for a corrected query.
+Spatial text-to-SQL with multiple agents. Kazazi et al. @spatialt2s built a multi-agent framework for spatial text-to-SQL. One of its stages reviews by execution: the generated query is run and the result is used to correct it. On their SpatialQueryQA benchmark this stage took accuracy from 76.7% to 87.7%, about 11 points. We follow the same design idea in a simplified form: our engine runs each generated query and uses a database error or an empty result to ask the model for a corrected query.
 
 Geospatial analysis for non-experts. ChatGeoAI @chatgeoai converts natural-language requests into executable geospatial operations. It is built on a Llama 2 model and produces PyQGIS scripts for QGIS, so that users without programming skills can run analyses. Our system has the same goal of serving non-experts, but it targets a spatial database and returns a map layer together with the query that produced it.
 
@@ -26,7 +26,7 @@ Spatial decision support systems extend GIS with multi-criteria decision analysi
 
 OpenStreetMap (OSM) provides free, globally available data on roads, amenities and land use @osm. It is produced by a community of volunteers in the same peer-production manner as Wikipedia, and its completeness varies from place to place. OSMnx @osmnx is a Python library that makes it easy to download and analyse OSM data, including extracts bounded by a city polygon. We use it to load any city into our database.
 
-PostGIS adds spatial types, GiST indexing and spatial functions to the PostgreSQL database, which makes it a suitable target for generated queries: a single SQL statement can express a buffer, a distance filter and a join between layers. Martin serves Mapbox Vector Tiles directly from PostGIS, so the map is rendered from the same data that the queries use.
+PostGIS adds spatial types, GiST indexes and spatial functions to PostgreSQL. A buffer, a distance filter and a join between layers fit in one SQL statement, which is why it suits generated queries. Martin serves Mapbox Vector Tiles directly from PostGIS, so the map is rendered from the same data that the queries use.
 
 == Summary and Research Gap
 

@@ -2,61 +2,57 @@
 
 == Background
 
-Almost every decision about land and buildings starts with a question about a place. Where should a clinic be built so that people can reach it? Which neighbourhood is safe and well connected for a family? Where can a new cafe open without being drowned out by competitors? Answering questions like these needs spatial data (roads, transit stops, buildings, businesses, property prices) and a way to combine it.
+Almost every decision about land and buildings starts with a question about a place. Where should a clinic be built so that people can reach it? A family looking for a flat wants to know which neighbourhood is safe and close to a metro. Someone opening a cafe wants to know how many cafes are already nearby. To answer either, you need spatial data (roads, transit stops, buildings, businesses, property prices) and some way to put it together.
 
-Geographic Information Systems (GIS) are the traditional tools for this work. Desktop systems such as ArcGIS and QGIS offer buffering, proximity analysis and spatial queries, but they assume that the user understands spatial data formats, coordinate systems and query languages such as SQL. A business owner who has a location question but no GIS training is therefore left outside the process. Web mapping platforms such as Felt @felt have made it much easier to build, share and discuss maps, yet the user still has to turn a real-world question into manual operations on layers and filters.
+Desktop GIS such as ArcGIS and QGIS can do buffering, proximity analysis and spatial queries. They also expect the user to know spatial data formats, coordinate systems and a query language like SQL, which a shop owner or a home buyer usually does not. Felt @felt made maps much easier to build and share, and it was the starting point for this project. Felt is built for people who already work with GIS and collaborate on maps, though, and a user still has to turn their question into steps on layers and filters by hand. We wanted the same kind of layered map for the end user who just has a question.
 
-Large language models (LLMs) offer another way in: the user simply types the question in plain English. Recent work shows that LLMs can write executable queries for structured data and can even drive geospatial software @chatgeoai @spatialt2s. The risk is how the model is used. If the model is asked to answer the question itself, it may invent place names and coordinates, and nothing in its answer can be checked against data.
+Large language models (LLMs) let that user type the question in plain English. LLMs have been shown to write executable queries over structured data and even to drive geospatial software @chatgeoai @spatialt2s. How the model is used matters. Asked to answer the question itself, it may make up place names and coordinates, and there is no data to check them against.
 
 == Motivation
 
-Our first proof of concept (POC) took exactly this direct approach, and it exposed three weaknesses. The model invented area names and coordinates. Areas were ranked by a fixed, hand-weighted formula over about 40 areas whose 1 to 10 metrics were synthetic. Map markers were placed with random coordinate jitter on Leaflet raster maps, so no real spatial computation took place. The assistant answered with familiar area names, but none of its output could be verified.
+Our first proof of concept (POC) did exactly that: the LLM answered directly. Looking back at it, three things were wrong. The area names and coordinates came from the model. The 40 or so areas were ranked by a fixed formula with hand-picked weights, over 1 to 10 scores that were synthetic. And the markers on the Leaflet raster map were placed with random coordinate jitter, so no spatial computation was happening at all. The assistant answered with familiar area names, but none of its output could be verified.
 
 This motivated the central idea of the project: replace "the LLM hallucinates the answer" with "the LLM writes a structured spatial query that is executed on real data". The answer then comes from the database, it is reproducible, and the SQL that produced it can be shown to the user as evidence.
 
-A second motivation is practical. A person deciding where to open a cafe must weigh nearby property prices, transit access, safety, competition and start-up cost. No single easy tool combines these, so the work is spread over maps, property listings and reports and can take weeks of manual survey. We wanted one system in which a question can be asked in plain English, the evidence is shown on a map, and the follow-up decision tools (site report, competition analysis, cost estimate, side-by-side comparison) use the same data.
+The second reason was the users we had in mind: a small business owner, someone buying or renting a home, and students who want to explore city data without writing SQL. Take a person choosing where to open a cafe. They have to look at property prices nearby, transit access, safety, competition and the cost of starting up. These sit in different places (maps, property sites, reports), and putting them together by hand can take weeks of survey. We wanted one system for this. The question is asked in plain English, the evidence appears on a map, and the site report, competition analysis, cost estimate and side-by-side comparison all work on the same data.
 
 == Societal and Environmental Context
 
-The project works with data that describes how people live in a city, so its context goes beyond commerce. This section links the data layers of the system to public health, safety, society, the environment and sustainable development.
+The data in the system describes how people live in the city, so some of its uses go beyond business. The database holds hospitals, clinics, doctors and pharmacies from OpenStreetMap, and a question like "hospitals within 1 km of a metro station" shows how far healthcare is from public transport. The site report puts an area's safety score next to price, transit and amenities; that score is area-level only. The transit layer and the amenity counts show how well a place is served on foot and by public transport, which relates to United Nations Sustainable Development Goal 11 (sustainable cities). The system does not measure any environmental outcome itself.
 
-- Public health. The database holds hospitals, clinics, doctors and pharmacies from OpenStreetMap. Questions such as "hospitals within 1 km of a metro station" show how access to healthcare relative to public transport can be examined. Such answers may help an individual find a clinic, and the same query pattern can support a planner's review of access.
-- Safety. The system includes an area-level safety score and risk level for neighbourhoods. A location report places this score next to price, transit and amenities, so safety is considered as part of the decision rather than discovered afterwards. The score is area-level only and describes an area, not a street or a person.
-- Society and economy. Small businesses often decide on a location with little data. A tool that makes demand, competition and cost visible in one place lowers the barrier for owners without analysts. The database, tile server and map libraries are open source and the base data is open; the only external service at run time is the hosted LLM that is called through an API.
-- Environment and sustainable development. The transit layer (metro, rail, bus) and the amenity counts let a user see how well a place is served on foot and by public transport. Choosing locations that are close to public transport and daily amenities can reduce the need for long trips, which is consistent with the aims of sustainable and inclusive cities (United Nations Sustainable Development Goal 11). The system does not measure environmental outcomes itself; it makes the relevant spatial facts easy to see.
-- Ethics and responsible use. The system uses open and aggregated data and does not collect personal data. Its cost and revenue figures are modelled estimates and are labelled as such, and the report states that they are planning aids and not financial advice. Every answer carries its SQL, so a reader can check how a result was obtained.
+On responsible use: the data is open or aggregated and the system collects no personal data. The database, tile server and map libraries are open source, and the only outside service at run time is the hosted LLM. Cost and revenue figures are modelled and labelled as estimates, and the report says they are planning aids and not financial advice. Every answer comes with its SQL.
 
 == Problem Statement
 
-Geospatial analysis is essential for business planning, but existing GIS tools demand knowledge of spatial data and query languages and mostly leave users to interpret patterns by hand, and no easy tool combines the factors that a location decision depends on. LLM interfaces lower the barrier, but when the model supplies the answer directly, place names and coordinates can be invented and nothing can be verified. A system is needed that accepts natural language, computes answers on real spatial data, shows how each answer was obtained, and supports practical location decisions.
+Existing GIS tools can answer location questions, but only for users who know spatial data and query languages, and they leave the user to read patterns off the map by hand. No easy tool brings together the factors a location decision depends on. An LLM interface lowers the barrier. If the model gives the answer itself, however, it can make up places and coordinates, and nobody can check them. The problem is to build a system that takes a question in natural language, computes the answer on real spatial data, shows how that answer was obtained, and helps with an actual location decision.
 
 == Objectives
 
-The primary objective is to build a natural-language geospatial query and decision-support system whose answers are computed from real data. The specific objectives are:
+The aim is a natural-language geospatial query and decision-support system that computes its answers from real data. In detail, the objectives are:
 
-+ To provide a natural-language interface that lets users ask spatial questions in plain English without SQL or GIS knowledge.
++ To let users ask spatial questions in plain English, with no SQL or GIS knowledge needed.
 + To translate questions into PostGIS queries using an LLM grounded in a documented schema, and to return the result as a map layer, an explanation and the SQL.
 + To build a spatial data foundation on PostgreSQL and PostGIS from OpenStreetMap, real-estate listings and crime data, with an ETL pipeline that generalises to other cities.
 + To serve and render layers efficiently using vector tiles, with a toggleable layer panel and click-to-inspect interaction.
 + To support location decisions through a site evaluation report, competition and catchment analysis, a cost-to-open and break-even estimator, and a side-by-side comparison of candidate locations.
-+ To keep results explainable by generating plain-English explanations and exposing the executed SQL.
-+ To remain cost-effective by using open-source tools and open data.
++ To explain every result in plain English and show the SQL that was executed.
++ To keep the cost low by using open-source tools and open data.
 
 == Scope of the Work
 
-The deployed instance is loaded with data for Mumbai: administrative boundaries, roads, transit stops, businesses and points of interest from OpenStreetMap, a 76,000-row house-price dataset, and an area-level crime and safety dataset. Every table carries a city identifier and the loading pipeline is driven by a city polygon, so the design supports other cities, but only Mumbai has been loaded and tested.
+Only Mumbai is loaded at present. Its data is administrative boundaries, roads, transit stops, businesses and points of interest from OpenStreetMap, a house-price dataset of 76,000 rows, and an area-level crime and safety dataset. Each table has a city identifier and the loader works from a city polygon, so another city can be added, but none has been loaded or tested yet.
 
-The user interface is a desktop web application. Questions are asked in English. The query engine returns one read-only query per question; it does not modify data. The decision tools are intended as planning aids: the measured parts (counts, distances, median prices) come from the database, and the modelled parts (rent, revenue, payback) are labelled as estimates. Travel-time catchments and saved sites are outside the current scope (Chapter 6 lists them as future work).
+The interface is a desktop web application and questions are asked in English. For each question the query engine runs one read-only query, and it never changes data. The decision tools are planning aids. Counts, distances and median prices are measured from the database; rent, revenue and payback are modelled and shown as estimates. Travel-time catchments and saved sites are left for future work (Chapter 6).
 
 == Contributions
 
 The main contributions of this work are:
 
 + A natural-language to PostGIS query engine that grounds the LLM in a documented schema and returns a GeoJSON layer, an explanation and the executed SQL.
-+ A real-data foundation: an ETL pipeline that loads OpenStreetMap, real-estate listings and crime data into one spatial database, designed to work for any city.
-+ Decision tools (site evaluation, competition analysis, cost-to-open, location comparison) built on the same data.
-+ An account of what is and is not yet validated, with a first benchmark of query accuracy on 39 spatial questions, a sensitivity study of the legacy ranking, and the measurements still missing.
++ An ETL pipeline that loads OpenStreetMap, real-estate listings and crime data for a city into one spatial database. It is written for any city; Mumbai is the one loaded.
++ Four decision tools that use the same data: site evaluation, competition analysis, cost-to-open and location comparison.
++ A first evaluation: a query-accuracy benchmark of 39 spatial questions, a sensitivity study of the legacy ranking, and a list of what has not been measured yet.
 
 == Organisation of the Report
 
-Chapter 2 reviews related work on GIS tools, natural-language interfaces to databases, LLMs for geospatial tasks and spatial decision support. Chapter 3 describes the proposed system: its architecture, database design, query engine and decision models. Chapter 4 gives the implementation details, including the hardware and software used. Chapter 5 presents the results: the implemented system, a qualitative demonstration, the query-accuracy benchmark and a sensitivity study of the legacy ranking. Chapter 6 concludes the report and lists limitations and future scope.
+Chapter 2 reviews related work: GIS tools, natural-language interfaces to databases, LLMs used for geospatial tasks, and spatial decision support. Chapter 3 covers the design (architecture, database, query engine and decision models) and Chapter 4 the implementation, with the hardware and software used. Chapter 5 has the results. It shows the working system, walks through example questions, and reports the query-accuracy benchmark and the weight-sensitivity study. Chapter 6 gives the conclusions, the limitations and the future scope.
