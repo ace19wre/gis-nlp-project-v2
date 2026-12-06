@@ -3,6 +3,10 @@
 //  Fill in the mapping levels (1 / 2 / 3 / -) in the empty [ ] cells of the
 //  first table. The PSO table at the bottom is department-specific — update it
 //  if you are not from AI&DS. Everything else is the college's standard text.
+//
+//  The mapping table's columns match the lists on the next pages: PO1–PO11 and
+//  PSO I–PSO II. If your department has more PSOs, add one column (and one
+//  empty [ ] cell per CO row) for each, and mention them in the note above it.
 // ============================================================================
 
 #set text(font: "Times New Roman")
@@ -14,25 +18,27 @@
 Map COs with POs, POs satisfied by respective COs are mentioned in the above table.\
 In the table given below, you have to map COs with POs in either of the three levels. Write levels against every COs. Write “-“ if CO not mapping with PO.\
 “1”: For less mapping #h(1fr)		“2”: Moderate mapping	#h(1fr)	“3”: Strong mapping\
-*(PSO1, PSO2, and PSO3 mapping with COs based on the Project development task. PSO2 will be mapped only if your project design task includes VLSI Design technology)*
+*(PSO I and PSO II mapping with COs based on the Project development task)*
 
 #align(center)[
+  #set text(size: 10pt)  // same size as the coordinator's mapping table
   #table(
-    columns: (1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr),
+    // PSO columns are as wide as their labels, so "PSO I" / "PSO II" stay on one line
+    columns: (1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, auto, auto),
     align: center + horizon,
     stroke: 0.5pt + black,
 
     // Header Row
     [*COs*], [*PO1*], [*PO2*], [*PO3*], [*PO4*], [*PO5*], [*PO6*], 
-    [*PO7*], [*PO8*], [*PO9*], [*PO10*], [*PO11*], [*PO12*], 
-    [*PSO1*], [*PSO2*], [*PSO3*],
+    [*PO7*], [*PO8*], [*PO9*], [*PO10*], [*PO11*],
+    [*PSO~I*], [*PSO~II*],
 
-    [*CO1*], [3], [3], [2], [3], [2], [1], [-], [-], [1], [-], [2], [-], [2], [2], [-],
-    [*CO2*], [2], [-], [3], [-], [3], [-], [-], [-], [-], [1], [2], [-], [3], [2], [-],
-    [*CO3*], [-], [2], [2], [-], [-], [3], [2], [-], [-], [-], [1], [-], [1], [-], [-],
-    [*CO4*], [-], [-], [-], [-], [1], [-], [-], [2], [3], [-], [2], [-], [-], [-], [-],
-    [*CO5*], [-], [-], [-], [-], [-], [-], [3], [-], [2], [-], [1], [-], [-], [-], [-],
-    [*CO6*], [-], [-], [-], [-], [-], [-], [-], [3], [1], [3], [2], [-], [-], [-], [-]
+    [*CO1*], [3], [3], [2], [3], [2], [1], [-], [-], [1], [-], [2], [2], [2],
+    [*CO2*], [2], [-], [3], [-], [3], [-], [-], [-], [-], [1], [2], [3], [2],
+    [*CO3*], [-], [2], [2], [-], [-], [3], [2], [-], [-], [-], [1], [1], [-],
+    [*CO4*], [-], [-], [-], [-], [1], [-], [-], [2], [3], [-], [2], [-], [-],
+    [*CO5*], [-], [-], [-], [-], [-], [-], [3], [-], [2], [-], [1], [-], [-],
+    [*CO6*], [-], [-], [-], [-], [-], [-], [-], [3], [1], [3], [2], [-], [-]
   )
 ]
 

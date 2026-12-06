@@ -171,6 +171,11 @@ Delete `../bb-check` when you are done.
   The Abstract and Acknowledgement text is justified with Word "1.5 lines" spacing; the
   Declaration keeps its own `leading: 22.5pt`.
 - Justified text is hyphenated (Typst's default); the user chose to keep it.
+- The CO-PO mapping table has columns PO1–PO11 and PSO I–PSO II, matching the PO and PSO lists.
+  It is set in 10 pt like the coordinator's table, and the two PSO columns are `auto` width so
+  "PSO I" / "PSO II" stay on one line (`PSO~I` uses a non-breaking space).
+  The coordinator's document also had PO12 and PSO3 columns and a VLSI note (left over from another
+  department's template); the user had them removed. Don't add them back.
 - Contents and lists keep ruled table borders.
 - The inner title page lists student names only (no roll numbers).
 

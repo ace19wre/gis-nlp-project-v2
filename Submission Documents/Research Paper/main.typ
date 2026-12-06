@@ -10,7 +10,7 @@
   authors: (
     
     (
-      name: "Dr. Vaishali Wadhe",
+      name: "Vaishali Wadhe",
       department: [Department of Artificial Intelligence & Data Science],
       organization: [K.J. Somaiya Institute of Technology],
       location: [Mumbai, India],
@@ -255,13 +255,13 @@ The comparison of weighting schemes is described with the decision support model
 
 Grounding the model in a documented schema and returning the executed SQL changes the nature of the interface: answers can be checked, reproduced and corrected, and the decision tools show that the same data supports practical questions, such as comparing three candidate shop locations on price, access, safety and competition.
 
-The main weakness is evaluation. The benchmark is small, was run once and did not exercise the repair stage, so we cannot say how much repair helps or how the engine behaves on harder questions, and the safeguards (a read-only role, a statement timeout, a row cap and a single-statement check) have not been tested against adversarial input. Cost and revenue estimates inherit the approximations in the rent model, the benchmarks and the LLM line items, so the measured site attributes are more reliable than the modelled business figures and the estimates should be treated as planning aids. The weight study shows that the legacy area ranking is sensitive to the choice of weighting scheme.
+The main weakness is evaluation. The benchmark is small, was run once and did not exercise the repair stage, so we cannot say how much repair helps or how the engine behaves on harder questions, and the safeguards (a read-only role, a statement timeout, a row cap and a single-statement check) have not been tested against adversarial input. Cost and revenue estimates inherit the approximations in the rent model, the benchmarks and the LLM line items, so the measured site attributes are more reliable than the modelled business figures and the estimates should be treated as planning aids.
 
 = Conclusion And Future Scope
 
 == Conclusion
 
-GeoQuery shows that a natural-language interface to geospatial data can be built so that answers are computed on real data and are inspectable. By pairing a schema-grounded LLM with PostGIS, vector tiles and open data, it avoids the invented places and coordinates of direct LLM answers, and it extends the query engine with site evaluation, competition analysis, cost-to-open modelling and location comparison. The system is functional for Mumbai, and its ETL is designed to generalise. A first benchmark of 39 questions shows 74.4% exact-match accuracy against hand-written gold queries, with most failures caused by a row cap, whereas a direct-LLM baseline returns real place names only 19.5% of the time. A larger benchmark remains to be built.
+GeoQuery shows that a natural-language interface to geospatial data can be built so that answers are computed on real data and are inspectable. By pairing a schema-grounded LLM with PostGIS, vector tiles and open data, it avoids the invented places and coordinates of direct LLM answers, and it extends the query engine with site evaluation, competition analysis, cost-to-open modelling and location comparison. A first benchmark of 39 questions shows 74.4% exact-match accuracy against hand-written gold queries, with most failures caused by a row cap, whereas a direct-LLM baseline returns real place names only 19.5% of the time. A larger benchmark remains to be built.
 
 == Future Scope
 + *Query reliability:* extend the benchmark (more questions, repeated runs, other models and harder queries that exercise the repair stage) in the style of Spider and BIRD @spider @bird @spatialt2s, remove the row-cap and over-inclusion failures found here, and replace the keyword check with parser-based validation and a table allow-list.
@@ -285,5 +285,8 @@ GeoQuery shows that a natural-language interface to geospatial data can be built
   caption: [Cost-to-open and break-even report for a cafe at Vikhroli. Left: one-time and monthly costs. Right: capital needed to start, modelled revenue scenarios and the assumptions used.],
 ) <fig-plan>
 */
+
+#heading(numbering: none)[Acknowledgment]
+AI-based tools were used only for language correction and proofreading of this paper. The system, the experiments, the results and their analysis are the authors' own work.
 
 #bibliography("refs.bib", full: false)
