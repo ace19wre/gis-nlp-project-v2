@@ -135,7 +135,7 @@ Guide: Dr. Vaishali Wadhe]]
 
     [
       = Results and Discussion
-      The platform runs on live Mumbai data: 48 administrative boundaries, 16,800+ road segments, 10,800+ points of interest, 55,600+ real estate listings, 2,200+ transit stops and 40 crime-safety zones. Answers arrive in seconds with a map, an explanation and the SQL behind them. In evaluation, it estimated about ₹62 lakh to open a café in Bandra and about ₹1.3 crore for a premium restaurant in Lower Parel.
+      The platform runs on live Mumbai data: 48 administrative boundaries, 16,800+ road segments, 10,800+ points of interest, 76,000 real estate listings and 2,200+ transit stops. On a benchmark of 39 spatial questions the engine returns exactly the expected answer for 74.4% of them (geometry F1 88.4%), while a direct-LLM baseline names real places only 19.5% of the time. For an 800 sq ft cafe at Vikhroli it put the one-time setup at about ₹51.2 lakh, with a payback of 12.8 months.
 
       #figure(
         grid(
