@@ -6,7 +6,7 @@ Almost every decision about land and buildings starts with a question about a pl
 
 Desktop GIS such as ArcGIS and QGIS can do buffering, proximity analysis and spatial queries. They also expect the user to know spatial data formats, coordinate systems and a query language like SQL, which a shop owner or a home buyer usually does not. Felt @felt made maps much easier to build and share, and it was the starting point for this project. Felt is built for people who already work with GIS and collaborate on maps, though, and a user still has to turn their question into steps on layers and filters by hand. We wanted the same kind of layered map for the end user who just has a question.
 
-Large language models (LLMs) let that user type the question in plain English. LLMs have been shown to write executable queries over structured data and even to drive geospatial software @chatgeoai @spatialt2s. How the model is used matters. Asked to answer the question itself, it may make up place names and coordinates, and there is no data to check them against.
+Large language models (LLMs) let that user type the question in plain English. LLMs have been shown to write executable queries over structured data and even to drive geospatial software @chatgeoai @spatialt2s. Whether its answer can be trusted depends on how the model is used. Asked to answer the question itself, it may make up place names and coordinates, and there is no data to check them against.
 
 == Motivation
 
@@ -18,7 +18,7 @@ The second reason was the users we had in mind: a small business owner, someone 
 
 == Societal and Environmental Context
 
-The data in the system describes how people live in the city, so some of its uses go beyond business. The database holds hospitals, clinics, doctors and pharmacies from OpenStreetMap, and a question like "hospitals within 1 km of a metro station" shows how far healthcare is from public transport. The site report puts an area's safety score next to price, transit and amenities; that score is area-level only. The transit layer and the amenity counts show how well a place is served on foot and by public transport, which relates to United Nations Sustainable Development Goal 11 (sustainable cities). The system does not measure any environmental outcome itself.
+The data in the system describes how people live in the city, so some of its uses go beyond business. The database holds hospitals, clinics, doctors and pharmacies from OpenStreetMap, and a question like "hospitals within 1 km of a metro station" shows how far healthcare is from public transport. The site report puts an area's safety score next to price, transit and amenities; that score is area-level only. The transit layer and the amenity counts show how well a place is served on foot and by public transport. Access to public transport is one of the targets of United Nations Sustainable Development Goal 11 (sustainable cities). The system does not measure any environmental outcome itself.
 
 On responsible use: the data is open or aggregated and the system collects no personal data. The database, tile server and map libraries are open source, and the only outside service at run time is the hosted LLM. Cost and revenue figures are modelled and labelled as estimates, and the report says they are planning aids and not financial advice. Every answer comes with its SQL.
 
