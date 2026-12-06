@@ -38,7 +38,7 @@
       email: "chirayu.vyas@somaiya.edu"
     ),
   ),
-  index-terms: ("Generative AI", "GIS", "Natural Language Processing", "Text-to-SQL", "Spatial SQL", "PostGIS", "Site Selection"),
+  index-terms: ("Generative AI", "GIS", "Natural Language Processing", "PostGIS", "Site Selection", "Spatial SQL", "Text-to-SQL"),
 )
 
 = Introduction
@@ -48,7 +48,7 @@ Web platforms such as Felt have made map creation and collaboration much easier 
 
 A naive interface lets the LLM answer the question itself. Our first proof of concept (POC) did this and exposed three weaknesses: the model invented area names and coordinates, ranking used a fixed hand-weighted formula over about 40 areas with synthetic 1 to 10 metrics, and map markers were placed with random coordinate jitter on Leaflet raster maps with no real spatial computation. None of the outputs could be checked: the assistant answered with familiar area names, but nothing in the answer was computed from data.
 
-The central idea of this work is to replace "the LLM hallucinates the answer" with "the LLM writes a structured spatial query that is executed on real data", so that every output is verifiable and reproducible and the generated SQL is shown as provenance.
+The central idea of this work is to replace "the LLM hallucinates the answer" with "the LLM writes a structured spatial query that is executed on real data", so that every output can be checked against the data, and the generated SQL is shown as provenance and can be re-run.
 
 GeoQuery implements this idea as a full-screen layered map with a natural-language query bar, and supports decision-oriented work for prospective business owners: evaluating a clicked location, analysing local competition and catchment demand, estimating the cost to open a store, and comparing candidate sites. The main contributions are:
 
@@ -94,11 +94,12 @@ GeoQuery lets users ask questions about geospatial data in plain English and the
     ]),
     edge((2, 0), (3, 0), "->"),
 
-    node((3, 0), align(center)[*PostGIS Database*\ *Execution*]),
+    node((3, 0), align(center)[*Validation*\ #text(size: 8pt, fill: luma(100))[_(single SELECT)_]]),
     edge((3, 0), (3, 1), "->"),
 
     // Row 2: right to left
-    node((3, 1), align(center)[*Validation/Correction*\ *Loop*]),
+    node((3, 1), align(center)[*PostGIS Execution*\ #text(size: 8pt, fill: luma(100))[_(read-only role)_]]),
+    edge((3, 1), (2, 0), "-->", label: text(size: 7pt)[error or 0 rows: repair], label-side: right),
     edge((3, 1), (2, 1), "->"),
 
     node((2, 1), align(center)[*GeoJSON Generation*]),
@@ -113,7 +114,7 @@ GeoQuery lets users ask questions about geospatial data in plain English and the
 
 Geospatial analysis is essential for business planning, but existing GIS tools demand knowledge of spatial data and query languages and mostly leave users to interpret patterns by hand. A person deciding where to open a cafe must weigh prices, transit, safety, competition and start-up cost, and no single easy tool combines these. LLM interfaces lower the barrier, but when the model supplies the answer directly, place names and coordinates can be invented and nothing can be verified. A system is needed that accepts natural language, computes answers on real spatial data, shows how each answer was obtained, and supports practical location decisions.
 
-The objective is therefore a natural-language geospatial query and decision-support system that accepts plain English, translates it into PostGIS queries through an LLM grounded in a documented schema, returns a map layer with an explanation and the executed SQL, and supports location decisions (site evaluation, competition and catchment analysis, cost-to-open and break-even estimation, and side-by-side comparison), using only open-source tools and open data.
+The objective is therefore a natural-language geospatial query and decision-support system that accepts plain English, translates it into PostGIS queries through an LLM grounded in a documented schema, returns a map layer with an explanation and the executed SQL, and supports location decisions (site evaluation, competition and catchment analysis, cost-to-open and break-even estimation, and side-by-side comparison), using open-source tools and open data, with a hosted LLM as the only external service.
 
 == Methodology
 
@@ -123,14 +124,12 @@ The system is a modular pipeline. A question enters through the query bar, the b
 
 + *User input.* The user types a spatial question, either exploratory ("hospitals within 1 km of a metro station") or decision-oriented.
 + *Intent check.* A first LLM call decides whether the question is a clear spatial query and labels its task type (filter, proximity, ranking, aggregation, site selection or other). If the target is genuinely unknowable, for example "best place?", the system returns a short follow-up question instead of running a query.
-+ *Schema grounding.* The SQL-generating call receives a compact description of the queryable schema in its prompt: the tables and columns of the `admin`, `roads`, `transport`, `poi`, `realestate`, `demo`, `crime` and `env` schemas, their geometry types and the allowed values of key categorical columns, plus rules to filter every table by `city_id`, use only listed tables and columns, and emit one read-only `SELECT` with a geometry column named `geom`. Because the model can only reference data that exists, it cannot invent places. The same description is stored as a 34-row `meta.schema_catalog` table, which the engine does not read at query time.
++ *Schema grounding.* The SQL-generating call receives a compact description of the queryable schema in its prompt: the tables and columns of the `admin`, `roads`, `transport`, `poi`, `realestate`, `demo`, `crime` and `env` schemas, their geometry types and the allowed values of key categorical columns, plus rules to filter every table by `city_id`, use only listed tables and columns, and emit one read-only `SELECT` with a geometry column named `geom`. Because the model can only reference data that exists, every place in the answer is a row from the database. The same description is stored as a 34-row `meta.schema_catalog` table, which the engine does not read at query time.
 + *Query generation and validation.* The LLM (Groq `openai/gpt-oss-120b`) writes a PostGIS query using functions such as `ST_DWithin` and `ST_Contains` over EPSG:4326 geometry indexed with GiST. Before execution the text must be a single `SELECT` or `WITH` statement with no chained statements and no data-modifying or DDL keywords.
 + *Execution and repair.* The query runs on PostgreSQL 16 with PostGIS 3.4 as a dedicated `geo_readonly` role, with a 15 second statement timeout and a cap of 5,000 features. If it fails validation or raises a database error, the error text is fed back to the model for a corrected query (at most two repairs), and if a valid query returns no rows the model is asked once to loosen it. The best successful attempt is kept, preferring a non-empty one, and every attempt is returned to the client. This is a simplified form of the execution-based review in @spatialt2s, with at most four attempts in total.
 + *Result and visualization.* Rows become a GeoJSON answer layer, and the LLM writes a short explanation grounded in a sample of the returned rows; the generated SQL is returned alongside, so users can inspect how the answer was obtained. MapLibre draws the layer next to the base layers, which Martin serves as Mapbox Vector Tiles directly from PostGIS.
 
 == Decision Support Models
-The decision tools reuse the same database through separate endpoints.
-
 *Site evaluation.* For a clicked point and a radius of 0.5 to 3 km, the report gives the median price per sqft of nearby listings, a typical price band, a comparison with the city median, a breakdown by size band, the nearest metro, rail and bus stops, amenity counts (healthcare, education, food, banking, shopping), and a safety score with a risk level.
 
 *Competition and catchment analysis.* The report gives the competitor count, density (per km#super[2]), nearest competitor, a saturation label (below 5 low, 5 to 15 moderate, 15 to 30 high, above 30 saturated) and a 0 to 100 catchment demand index. Competitors are points in `poi.place` whose category matches the business type inside the radius. The demand index counts points of interest in five groups (healthcare, education, food, banking and shopping) and transit stops, caps each count (40, 25, 40, 15, 30 and 12 respectively) so that dense areas do not dominate, and combines them with business-specific weights. To suggest gaps, a 5 by 5 grid of candidate spots covers the radius, each scored as its demand index divided by one plus its competitors within 500 m; up to three spots with a demand index of at least 15 and a score at least 15% above the evaluated spot are suggested (green markers; competitors are red dots).
@@ -141,10 +140,10 @@ The decision tools reuse the same database through separate endpoints.
 
 *Area-level weighted ranking (legacy dashboard).* The original dashboard ranks areas with a standard weighted-sum MCDA model @malczewski, $S_i = sum_k w_k m'_(i k)$ with $sum_k w_k = 1$, over footfall, youth, access, rent and competition scored 0 to 10 (rent and competition inverted as $10 - m_(i k)$), with hand-picked weights 0.30, 0.25, 0.20, 0.15 and 0.10 in that order. In the POC the metrics were synthetic.
 
-To test how much the ranking depends on these weights we ran a sensitivity study on the 40 scored areas (script in the `eval/` folder). We compared the hand-picked weights with equal, rank-order centroid (ROC), AHP (consistency ratio 0.011), entropy and CRITIC weights, three scenario weight sets (budget, student and premium) and TOPSIS, measured agreement by Kendall's $tau$ and by the overlap of the top five areas, perturbed each weight by up to 30% one at a time, and drew 1,000 random weight vectors (seed 42). The ranking is stable under small changes to a single weight (worst-case $tau$ of 0.90 or higher for a 30% change) but not under a change of scheme: AHP, ROC and the premium scenario keep the baseline's top five ($tau$ of 0.92, 0.81 and 0.83), while the other schemes share only 0 to 2 of its top five areas ($tau$ from -0.11 to 0.87). Across random weight vectors the median $tau$ is 0.33 (5th to 95th percentile -0.49 to 0.84), and no area stays in the top five in more than 45% of draws. The weights therefore encode a preference, not a neutral measurement, which is one reason the GeoQuery workspace uses measured spatial queries in place of this fixed ranking. These results describe the 40-area scored dataset, not real-world site quality.
+To test how much the ranking depends on these weights we ran a sensitivity study on the 40 scored areas. We compared the hand-picked weights with equal, rank-order centroid (ROC), AHP (consistency ratio 0.011), entropy and CRITIC weights, three scenario weight sets (budget, student and premium) and TOPSIS, measured agreement by Kendall's $tau$ and by the overlap of the top five areas, perturbed each weight by up to 30% one at a time, and drew 1,000 random weight vectors (seed 42). The ranking is stable under small changes to a single weight (worst-case $tau$ of 0.90 or higher for a 30% change) but not under a change of scheme: AHP, ROC and the premium scenario keep the baseline's top five ($tau$ of 0.92, 0.81 and 0.83), while the other schemes share only 0 to 2 of its top five areas ($tau$ from -0.11 to 0.87). Across random weight vectors the median $tau$ is 0.33 (5th to 95th percentile -0.49 to 0.84), and no area stays in the top five in more than 45% of draws. The weights therefore encode a preference, not a neutral measurement, which is one reason the GeoQuery workspace uses measured spatial queries in place of this fixed ranking. These results describe the 40-area scored dataset, not real-world site quality.
 
 == Implementation
-GeoQuery has three layers: a presentation layer (React 19, Zustand and MapLibre GL), an application layer (FastAPI with the LLM client, and MongoDB for chat history only) and a data layer (PostgreSQL 16 with PostGIS 3.4, and Martin for vector tiles); @fig-stack lists the components. This separation keeps the model, the query execution and the rendering independently replaceable. The database holds all layers in EPSG:4326 with GiST indexes and a `city_id` on every row, so several cities can coexist. The ETL (`etl/`) ingests roads, transit, POIs and boundaries from OpenStreetMap by city polygon (OSMnx), geocodes 228 real-estate localities with Nominatim and loads the crime data, so the same pipeline can load other cities; the deployed instance is pre-loaded for Mumbai. The workspace has a layer panel with opacity sliders, click-to-inspect, a query bar, and an evaluation panel with Competition and Cost-to-open tabs. The original assistant dashboard (a chat assistant with a Leaflet heatmap that ranks areas) is kept as the baseline. The system uses open-source software and open data throughout.
+GeoQuery has three layers: a presentation layer (React 19, Zustand and MapLibre GL), an application layer (FastAPI with the LLM client; MongoDB holds only the legacy dashboard's chat history) and a data layer (PostgreSQL 16 with PostGIS 3.4, and Martin for vector tiles); @fig-stack lists the components. This separation keeps the model, the query execution and the rendering independently replaceable. The database holds all layers in EPSG:4326 with GiST indexes and a `city_id` on every row, so several cities can coexist. The ETL ingests roads, transit, POIs and boundaries from OpenStreetMap by city polygon (OSMnx), geocodes 228 real-estate localities with Nominatim and loads the crime data, so the same pipeline can load other cities; the deployed instance is pre-loaded for Mumbai. The workspace has a layer panel with opacity sliders, click-to-inspect, a query bar, and an evaluation panel with Competition and Cost-to-open tabs. The original assistant dashboard (a chat assistant with a Leaflet heatmap that ranks areas) is kept as the baseline. Apart from the hosted LLM, the system uses open-source software and open data.
 
 #figure(
   table(
@@ -154,7 +153,7 @@ GeoQuery has three layers: a presentation layer (React 19, Zustand and MapLibre 
     align: (left + horizon, left + horizon),
     fill: (x, y) => if x == 0 { silver } else { none },
     [*Presentation*], [React 19, MapLibre GL, Zustand; layer panel, query bar, evaluation panel],
-    [*Application*], [FastAPI endpoints, LLM client (`groq_client.py`), MongoDB chat history],
+    [*Application*], [FastAPI endpoints, LLM client (`groq_client.py`); MongoDB for legacy chat history],
     [*Tiles*], [Martin serving MVT from PostGIS],
     [*Data*], [PostgreSQL 16 + PostGIS 3.4 + pgvector; schemas `admin`, `roads`, `transport`, `poi`, `realestate`, `demo`, `crime`, `env`; `meta.schema_catalog`; `core.city`],
     [*ETL*], [OSMnx ingest, Nominatim geocoding, crime data migration],
@@ -162,15 +161,7 @@ GeoQuery has three layers: a presentation layer (React 19, Zustand and MapLibre 
   caption: [System component stack.],
 ) <fig-stack>
 
-== Limitations
-
-+ *Small benchmark.* The NL to SQL benchmark has 39 questions in six categories and was run once, so its accuracy figures carry substantial uncertainty. No query needed a retry, so the benefit of the repair stage is unmeasured.
-+ *Basic SQL safeguards.* Generated SQL runs under a read-only role with a statement timeout and a row cap and is checked to be a single `SELECT`. The check is keyword-based and not a full SQL parser, and there is no table allow-list beyond the role's grants. The LLM is called without a fixed temperature, so the same question can yield different SQL.
-+ *Modelled business figures.* There is no real rental data, so rent is estimated from sale prices. The saturation bands, demand weights and per-type revenue benchmarks are set by judgement and not calibrated against real outcomes. The non-rent cost items and the report summary are written by the LLM and not reconciled with the computed totals, so totals, profit and payback can differ between runs for the same site and the summary can disagree with the figures beside it.
-+ *Coarse spatial data.* Real-estate listings are geocoded at locality level (228 localities), catchments are circles and not travel-time isochrones, crime data is area-level, and OSM completeness varies.
-+ *Coverage and usability.* Only Mumbai is loaded. Pinned locations are not saved, and the interface is designed for desktop.
-
-= Results And Discussion
+= Results and Discussion
 
 == Implemented System
 
@@ -180,7 +171,7 @@ Compared with the POC, the GeoQuery workspace replaces invented coordinates with
 
 == Qualitative Demonstration
 
-A query such as "hospitals within 1 km of a metro station" is turned into a spatial SQL query, executed and drawn as an answer layer, with the explanation and the SQL in the panel. Clicking a location opens a site report, and the Competition and Cost-to-open tabs extend it to a business decision. @fig-decision shows this for a cafe at Vikhroli (B), compared with Kanjurmarg (A): the competition tab finds four cafes within 1.5 km, the nearest 1.3 km away, so neither site has a competitor within 1 km, and suggests two lower-competition spots (green). The comparison table puts measured site attributes (price, transit, amenities, safety) next to the modelled business figures.
+A query such as "hospitals within 1 km of a metro station" is turned into a spatial SQL query, executed and drawn as an answer layer, with the explanation and the SQL in the panel. Clicking a location opens a site report, and the Competition and Cost-to-open tabs extend it to a business decision. @fig-decision shows this for a cafe at Vikhroli (B), compared with Kanjurmarg (A): the competition tab finds four cafes within 1.5 km of Vikhroli, the nearest 1.3 km away, and suggests two lower-competition spots (green); the comparison panel shows that neither site has a competitor within 1 km. The comparison table puts measured site attributes (price, transit, amenities, safety) next to the modelled business figures.
 
 #figure(
   placement: top,
@@ -204,7 +195,7 @@ We compare the system along two axes: the query engine against its own ablations
 
 === Query engine versus ablations and the direct-LLM baseline
 
-The benchmark in `eval/nl2sql/` has 39 spatial questions in six categories (filters, proximity, named areas, rankings, listings and compositional queries), each with a hand-written gold SQL query. A predicted layer is scored by comparing its geometry set with the executed gold result (exact match and F1), so column names do not matter. Three configurations are compared: the full engine; the same engine restricted to its first generation attempt (the first SQL of each full run, re-executed, which makes a paired comparison); and a direct-LLM baseline in which the model names places and coordinates without a database. The baseline returns no SQL, so it is scored on grounding: the share of returned names that exist in the database and the share of returned points near a real feature. Results are from a single run with `openai/gpt-oss-120b` and default sampling; the intent-check and explanation calls were skipped because they do not change the SQL.
+The benchmark has 39 spatial questions in six categories (filters, proximity, named areas, rankings, listings and compositional queries), each with a hand-written gold SQL query. A predicted layer is scored by comparing its geometry set with the executed gold result (exact match and F1), so column names do not matter. Three configurations are compared: the full engine; the same engine restricted to its first generation attempt (the first SQL of each full run, re-executed, which makes a paired comparison); and a direct-LLM baseline in which the model names places and coordinates without a database. The baseline returns no SQL, so it is scored on grounding: the share of returned names that exist in the database and the share of returned points near a real feature. Results are from a single run with `openai/gpt-oss-120b` and default sampling; the intent-check and explanation calls were skipped because they do not change the SQL.
 
 #figure(
   table(
@@ -237,7 +228,7 @@ The direct-LLM baseline gives a very different picture (@fig-bench-baseline). On
 
 === Weighting schemes of the legacy ranking
 
-The comparison of weighting schemes is described with the decision support models above. @fig-weight-tau shows how far each scheme's ranking is from the hand-picked one, and @fig-weight-oat shows how little the ranking changes when a single weight is changed by up to 30%.
+@fig-weight-tau shows how far each scheme's ranking is from the hand-picked one, and @fig-weight-oat shows how little the ranking changes when a single weight is changed by up to 30%.
 
 #figure(
   placement: auto,
@@ -251,13 +242,21 @@ The comparison of weighting schemes is described with the decision support model
   caption: [One-at-a-time sensitivity: Kendall's $tau$ against the hand-picked ranking when one weight changes by up to 30% (others renormalised).],
 ) <fig-weight-oat>
 
+== Limitations
+
++ *Small benchmark.* The NL to SQL benchmark has 39 questions in six categories and was run once, so its accuracy figures carry substantial uncertainty. No query needed a retry, so the benefit of the repair stage is unmeasured.
++ *Basic SQL safeguards.* Generated SQL runs under a read-only role with a statement timeout and a row cap and is checked to be a single `SELECT`. The check is keyword-based and not a full SQL parser, and there is no table allow-list beyond the role's grants. The LLM is called without a fixed temperature, so the same question can yield different SQL.
++ *Modelled business figures.* There is no real rental data, so rent is estimated from sale prices. The saturation bands, demand weights and per-type revenue benchmarks are set by judgement and not calibrated against real outcomes. The non-rent cost items and the report summary are written by the LLM and not reconciled with the computed totals, so totals, profit and payback can differ between runs for the same site and the summary can disagree with the figures beside it.
++ *Coarse spatial data.* Real-estate listings are geocoded at locality level (228 localities), catchments are circles and not travel-time isochrones, crime data is area-level, and OSM completeness varies.
++ *Coverage and usability.* Only Mumbai is loaded. Pinned locations are not saved, and the interface is designed for desktop.
+
 == Discussion
 
 Grounding the model in a documented schema and returning the executed SQL changes the nature of the interface: answers can be checked, reproduced and corrected, and the decision tools show that the same data supports practical questions, such as comparing three candidate shop locations on price, access, safety and competition.
 
 The main weakness is evaluation. The benchmark is small, was run once and did not exercise the repair stage, so we cannot say how much repair helps or how the engine behaves on harder questions, and the safeguards (a read-only role, a statement timeout, a row cap and a single-statement check) have not been tested against adversarial input. Cost and revenue estimates inherit the approximations in the rent model, the benchmarks and the LLM line items, so the measured site attributes are more reliable than the modelled business figures and the estimates should be treated as planning aids.
 
-= Conclusion And Future Scope
+= Conclusion and Future Scope
 
 == Conclusion
 
@@ -289,4 +288,5 @@ GeoQuery shows that a natural-language interface to geospatial data can be built
 #heading(numbering: none)[Acknowledgment]
 AI-based tools were used only for language correction and proofreading of this paper. The system, the experiments, the results and their analysis are the authors' own work.
 
+#show bibliography: it => { show regex(",\s{2,}"): ", "; it }
 #bibliography("refs.bib", full: false)
