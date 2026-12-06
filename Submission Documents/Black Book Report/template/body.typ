@@ -87,15 +87,19 @@
 
 #heading-style.update("default")
 
-#table-outline()
+// TURNITIN SUBMISSION-DIGITAL.typ sets this to true to skip the contents and every list.
+#let turnitin = state("turnitin", false)
 
-#pagebreak()
+#context if not turnitin.get() {
+  table-outline()
+  pagebreak()
+}
 
 
 // indexs
 #set heading(numbering: none, supplement: none)
 
-#{
+#context if not turnitin.get() {
   let raw = read("/content/abbreviations.typ")
   let parts = raw.split("// --- CONTENT ---")
   
@@ -109,7 +113,7 @@
   }
 }
 
-#{
+#context if not turnitin.get() {
   let raw = read("/content/symbols.typ")
   let parts = raw.split("// --- CONTENT ---")
   
@@ -126,7 +130,7 @@
 #context {
   let figures = query(figure.where(kind: image))
   
-  if figures.len() > 0 [
+  if figures.len() > 0 and not turnitin.get() [
     = List of Figures
 
     #figure-table-outline()
@@ -138,7 +142,7 @@
 #context {
   let tables = query(figure.where(kind: table))
   
-  if tables.len() > 0 [
+  if tables.len() > 0 and not turnitin.get() [
     = List of Tables
 
     #table-table-outline()
