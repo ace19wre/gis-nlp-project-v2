@@ -2,4 +2,5 @@
 
 #set page(paper:"a4", margin: 25mm)
 
-#title-page()
+// Black college logo on the hard-bound cover: the binder gold-embosses it.
+#title-page(college-logo: "/template/logos/SV-BLACK.svg")
