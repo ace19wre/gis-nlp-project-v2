@@ -55,7 +55,7 @@ GeoQuery implements this idea as a full-screen layered map with a natural-langua
 + A natural-language to PostGIS query engine that grounds the LLM in a documented schema and returns a GeoJSON layer, an explanation and the executed SQL.
 + A real-data foundation: an ETL pipeline that loads OpenStreetMap, real-estate listings and crime data into one spatial database, designed to work for any city.
 + Decision tools (site evaluation, competition analysis, cost-to-open, location comparison) built on the same data.
-+ An honest account of what is and is not yet validated, with the evaluation plan for the missing pieces.
++ A first evaluation: a benchmark of 39 spatial questions against a direct-LLM baseline, and a sensitivity study of the legacy area ranking.
 
 = Literature Survey
 Traditional GIS platforms such as ArcGIS and QGIS provide buffering, proximity analysis and spatial querying, but assume knowledge of spatial concepts, data formats and query languages. Cloud platforms such as Felt and Mapbox improve collaboration and visualization @felt, yet users still drive them through layers, filters and map controls.
