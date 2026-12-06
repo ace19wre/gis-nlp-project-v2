@@ -6,16 +6,8 @@
 //   #pagebreak()
 //   #image("/content/images/paper-certificate.jpg", width: 100%)
 
-Research paper. A paper that describes this work, "A Natural-Language Geospatial Query and Site-Evaluation System on PostGIS" (R. Chaudhary, A. Balmiki, C. Vyas and V. Wadhe), has been written from this project.
+Research paper. A paper that describes this work, "A Natural-Language Geospatial Query and Site-Evaluation System on PostGIS" (V. Wadhe, R. Chaudhary, A. Balmiki and C. Vyas), has been submitted from this project.
 
-// Blank lines, to be filled in by hand with a pen after printing.
-#let blank-line(label) = grid(
-  columns: (auto, 1fr),
-  column-gutter: 0.6em,
-  align: bottom,
-  [#label],
-  box(width: 100%, height: 2.4em, stroke: (bottom: 0.5pt)),
-)
-#blank-line[Venue (journal or conference):]
-#blank-line[Date:]
-#blank-line[Status (submitted, accepted or published):]
+/ Venue: 2027 Eighth IEEE International Conference on Research in Computational Intelligence and Communication Networks (IEEE ICRCICN 2027), Kalyani, India, 27--28 February 2027
+/ Submitted: 6 December 2026, through Microsoft CMT (Paper ID 4665)
+/ Status: Submitted, under review (notification of acceptance due 1 February 2027)
