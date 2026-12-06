@@ -25,7 +25,9 @@
 #include "content/attachments.typ"
 
 
-#set page(paper: "a4")
+// Equal margins so the closing blank pages' note sits in the centre of the sheet
+// (the 35 mm binding margin would push it off-centre).
+#set page(paper: "a4", margin: 25mm)
 #pagebreak()
 #blank-page
 #pagebreak()
