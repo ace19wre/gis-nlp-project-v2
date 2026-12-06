@@ -26,7 +26,7 @@ The email below was sent by Microsoft CMT when the paper was submitted. It stand
     column-gutter: 10pt,
     row-gutter: 6pt,
     [*From:*], [Microsoft CMT \<noreply\@msr-cmt.org\>],
-    [*To:*], [arpit.b\@somaiya.edu],
+    [*To:*], [riddhesh.c\@somaiya.edu],
     [*Date:*], [Sun, 06 Dec 2026 05:21:33 +0000 (10:51 IST)],
     [*Subject:*], [2027 Eighth International Conference on Research in Computational Intelligence and Communication Networks : Submission (4665) has been created.],
   )
