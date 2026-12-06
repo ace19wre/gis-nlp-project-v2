@@ -1,31 +1,12 @@
 // Printed copy only (included from PRINT.typ, after the Publications page):
-// the paper as submitted to IEEE ICRCICN 2027, then the Microsoft CMT
-// confirmation email as evidence of the submission. The digital copy leaves
+// the Microsoft CMT confirmation email as evidence of the submission,
+// then the paper as submitted to IEEE ICRCICN 2027. The digital copy leaves
 // these out.
 
 #set text(font: "Times New Roman", size: 12pt)
 #set par(justify: true)
 
-// 1. The submitted paper (US Letter pages). The paper's own white margins are
-//    cropped off (its content sits inside x 17.6-199.9 mm, y 18.4-257.4 mm),
-//    and the content block is scaled to fit between the 35 mm binding margin
-//    and a narrow 10 mm right margin, so nothing disappears into the binding.
-#let crop = (x: 16mm, y: 16mm, w: 185.5mm, h: 244mm)
-#let target-w = 210mm - 35mm - 10mm
-#let s = target-w / crop.w
-#for p in range(1, 7) {
-  page(margin: (left: 35mm, right: 10mm, top: 20mm, bottom: 20mm), header: none, footer: none)[
-    #align(horizon)[
-      #box(width: crop.w * s, height: crop.h * s, clip: true)[
-        #move(dx: -crop.x * s, dy: -crop.y * s)[
-          #image("/content/attachments/icrcicn-2027-paper-4665.pdf", page: p, width: 215.9mm * s)
-        ]
-      ]
-    ]
-  ]
-}
-
-// 2. Submission confirmation (text of the CMT email, cmt-submission-4665.eml).
+// 1. Submission confirmation (text of the CMT email, cmt-submission-4665.eml).
 #pagebreak(weak: true)
 == Submission Confirmation
 
@@ -82,3 +63,19 @@ The email below was sent by Microsoft CMT when the paper was submitted. It stand
   Thanks,\
   CMT team.
 ]
+
+// 2. The submitted paper (US Letter pages). The paper's own white margins are
+//    cropped off (its content sits inside x 17.6-199.9 mm, y 18.4-257.4 mm),
+//    and the content block is scaled to fit between the 35 mm binding margin
+//    and a narrow 10 mm right margin, so nothing disappears into the binding.
+#let crop = (x: 16mm, y: 16mm, w: 185.5mm, h: 244mm)
+#let target-w = 210mm - 35mm - 10mm
+#let s = target-w / crop.w
+#for p in range(1, 7) {
+  // The cropped copy (icrcicn-2027-paper-4665-cropped.pdf) is the original
+  // paper with each page cut to the crop box above, still vector.
+  // The top margin centres it vertically on the A4 page.
+  page(margin: (left: 35mm, right: 10mm, top: (297mm - crop.h * s) / 2, bottom: 0mm), header: none, footer: none)[
+    #image("/content/attachments/icrcicn-2027-paper-4665-cropped.pdf", page: p, width: target-w)
+  ]
+}
