@@ -1,0 +1,238 @@
+Delivered-To: arpit.b@somaiya.edu
+Received: by 2002:a17:907:a1a1:b0:c40:e1f2:f16d with SMTP id om33csp3617901ejc;
+        Sat, 5 Dec 2026 21:21:36 -0800 (PST)
+X-Received: by 2002:a05:6a20:a120:b0:3e2:5d08:3022 with SMTP id adf61e73a8af0-413f655c7b5mr8134022637.4.1796534495929;
+        Sat, 05 Dec 2026 21:21:35 -0800 (PST)
+ARC-Seal: i=2; a=rsa-sha256; t=1796534495; cv=pass;
+        d=google.com; s=arc-20260327;
+        b=BP2IqyLLWS07XScHeQ8Iawt88i0UxPI2GAjSI7DxBxiMuF4PQ/wdxC0MB5RTSkpmKN
+         ZAQYqx1mLOQgk2qvLqlozQXhUbiVQtFQTiPg89Tq2X8jW/i4pTQdIbgFvjAImYwL137M
+         n/eKFwkpKU8kHIzgln/0auFRmYdXuwmUqAYiTSmvvKEs277IiqMgUJcE9o4bd0XzGQGE
+         4vhsI2s1yX5yhu1n6zC5Q1rdN5teoeQqmpovoygqFDeeIQaZaP0gUgvvVfGuk8t0J3xc
+         wKHnsefnY+rgsxLtFcFSQtACjuUfoHwKBwbLFQqb8OZ/xeyj4AjPMx/07w+96cQTjMbx
+         MpiA==
+ARC-Message-Signature: i=2; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20260327;
+        h=request-id:client-request-id:mime-version:date:subject:to:reply-to
+         :from:dkim-signature:message-id;
+        bh=GdUXJBQ3LU0ik2igF/KPi8UlLjvdw4EtIld8uLFwI4g=;
+        fh=xSOZ8UT8yOTAGN1uV0aeADrisXCtYaaCISEfyXvZnZg=;
+        b=W53W1IWhqxcyVocYFfo3hsezNPWOBUuJEqx8BEgwVJGmqw5+q/zbQv0NjCVI+CvjY/
+         WCQ1+Zlvj84I/uSn7L3dF6HUFeqzlEMY6AqvkafroI0AfHpHJP/p6iudfoEgIVaixOwi
+         yQWdtVBS1aR/SF7yqEJG85FzhJ+Jjs3nEKsF6P+fDKmjLbaSSDagVk5Zzv6Xx3gXGqf+
+         3Alx72SWvDdORaCdWROEdg7FukgIkR+vaQRQ331vot+PF9hWMnqRjzqUByciz7UIhd/U
+         8RcAAw0MiLFIv/Wa8UAK08tdr9cQ+WJiMg3WRqcgp29OAnRYyjdlZ244uTmr1lOl94I0
+         HkfQ==;
+        dara=google.com
+ARC-Authentication-Results: i=2; mx.google.com;
+       dkim=pass header.i=@msr-cmt.org header.s=s1024 header.b=WqNB6TNr;
+       arc=pass (i=1);
+       spf=pass (google.com: domain of noreply@msr-cmt.org designates 2a01:111:f403:c107::1 as permitted sender) smtp.mailfrom=noreply@msr-cmt.org;
+       dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=msr-cmt.org
+Return-Path: <noreply@msr-cmt.org>
+Received: from PH8PR06CU001.outbound.protection.outlook.com (mail-westus3azlp170120001.outbound.protection.outlook.com. [2a01:111:f403:c107::1])
+        by mx.google.com with ESMTPS id 41be03b00d2f7-ce12384ca6esi11824032a12.335.2026.12.05.21.21.35
+        for <arpit.b@somaiya.edu>
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Sat, 05 Dec 2026 21:21:35 -0800 (PST)
+Received-SPF: pass (google.com: domain of noreply@msr-cmt.org designates 2a01:111:f403:c107::1 as permitted sender) client-ip=2a01:111:f403:c107::1;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@msr-cmt.org header.s=s1024 header.b=WqNB6TNr;
+       arc=pass (i=1);
+       spf=pass (google.com: domain of noreply@msr-cmt.org designates 2a01:111:f403:c107::1 as permitted sender) smtp.mailfrom=noreply@msr-cmt.org;
+       dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=msr-cmt.org
+Message-ID: <6b14f0df.b2bc85b5.26c0b8.4457SMTPIN_ADDED_BROKEN@mx.google.com>
+X-Google-Original-Message-ID: <[d75fbaebd13148d0afe65a4748048ca4-JFZGS42DN5WW25LONFRWC5DJN5XFA3DBORTG64TNFVIHE33EFVBEYMSQPRWXG4TDNV2HYRLNMFUWYVDFON2HYRLYN5JW25DQ@microsoft.com]>
+ARC-Seal: i=1; a=rsa-sha256; s=arcselector10001; d=microsoft.com; cv=none;
+ b=kRVxbzOA5ZmHTIMoDSWNal93SU9hdLmDOIf/BKA9DdRdI8nARrOgcK8WtH/NJ4q7fY3ru7Ft/NxvW4t0s0LPL5MfIgQGhrHl1rG8lmroOPiu22ILa6VGhmGqKjg6t3HjElnby5tHFuR1q5Zj6jNd24ID0U8D9BHYyfNqrn6BRRCrBLfq0+T84+QD3NUiMm6s71wKHXMKKCECJ0hUv6V7aiEyS4X+v/Zqy7MWPAOc2Hwxrp09opoW2IyTJfzLkwvMuAfhCWOVr/WJ40rHWVswC2jQgtO4Hgr7BalqFdNJrYFTHvSeS3YhzFaetBdKqLbMG29WMnaR4EHYRAWQZulIxA==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=microsoft.com;
+ s=arcselector10001;
+ h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-AntiSpam-MessageData-ChunkCount:X-MS-Exchange-AntiSpam-MessageData-0:X-MS-Exchange-AntiSpam-MessageData-1;
+ bh=GdUXJBQ3LU0ik2igF/KPi8UlLjvdw4EtIld8uLFwI4g=;
+ b=nyhBMp6mwADHtPcr575cnL6yN2h+FB+MLDQ+lSpubnxp2hd7DVp3qOCj7qFSN2cYpzKQFT1QGMCUAYmXOzTHDDVo1gCDgv/yqr5TgA3hZtDBZqHdOOn4AJN/N4DqxtQCR4Rut8OomziXoNlqVVNY6oABLE96tVZk4Ey4/Pu8I5Im8YeuuETryPr5V7nM2nxGf2YpfGwTaZ9tRz0GaqZ5A1Ah2erdji8tIzdkK4M6lEnxtYOdkq+DQTi4i5qu0lOdlItIdciLy5HS4g5Ie/Ygnax3bXia8agt34exDdIeDpfFtkFUjmxGHxPfwSwHCLnjKZr8dOnEty24iHBCZ9k3/Q==
+ARC-Authentication-Results: i=1; mx.microsoft.com 1; spf=none; dmarc=none;
+ dkim=none; arc=none
+Received: from substrate.office.com (2603:10b6:806:26::24) by
+ IA1PR19MB7181.namprd19.prod.outlook.com with HTTP via
+ SA9P223CA0019.NAMP223.PROD.OUTLOOK.COM; Sun, 6 Dec 2026 05:21:33 +0000
+DKIM-Signature: v=1; a=rsa-sha256; d=msr-cmt.org; s=s1024; c=relaxed/relaxed;
+	t=1796534493; h=from:to:cc:subject:date:messageid;
+	bh=GdUXJBQ3LU0ik2igF/KPi8UlLjvdw4EtIld8uLFwI4g=;
+	b=WqNB6TNrYNUjJu5E2k6NK/xp6lqE0w047fHO85/h9aHqrCN0Cvy2dzjdt1n5HMYcGzRMNSdw0JX
+	fY5iq332VIFQeksW0n1R8bs5xEud6DhXgF38FcBOvcmURtnEdBTdsk7GkVoFfGFwCiBKxwPqYZTGf
+	H2q3W4y3KW2df3TkDDY=
+From: Microsoft CMT <noreply@msr-cmt.org>
+Reply-To: Microsoft CMT - Do Not Reply <noreply@msr-cmt.org>
+To: arpit.b@somaiya.edu
+Subject: 2027 Eighth International Conference on Research in Computational
+ Intelligence and Communication Networks : Submission (4665) has been created.
+Date: Sun, 06 Dec 2026 05:21:33 +0000
+X-MS-Iris-MetaData: =?utf-8?q?{=22Type=22=3Anull=2C=22Fields=22=3A{=22InstanceID=22=3A=22d75fbaeb-d131-48d0-afe6-?=
+ =?utf-8?q?5a4748048ca4=22=2C=22ActivityID=22=3A=22c9e9bec5-d615-4d76-bb37-02b280506?=
+ =?utf-8?q?179=22}}?=
+MIME-Version: 1.0
+X-TsbHttpDeliveryResponseType: Success
+Content-Type: multipart/alternative; boundary="=-tWSRn73CET9Eb0WPqU1B4A=="
+X-MS-PublicTrafficType: Email
+client-request-id: d75fbaeb-d131-48d0-afe6-5a4748048ca4
+request-id: d75fbaeb-d131-48d0-afe6-5a4748048ca4
+Return-Path: noreply@msr-cmt.org
+X-MS-TrafficTypeDiagnostic: IA1PR19MB7181:EE_ICP
+X-MS-Exchange-SenderADCheck: 0
+X-MS-Exchange-AntiSpam-Relay: 0
+X-Microsoft-Antispam:
+	BCL:0;ARA:13230040|19092799006|61400799027|376014|18002099003|16102099003|6133799003|19003699004|14018399003|56012099006|3023799007|6143699003|8096899003|10067099003|261009223027099003|261102123227099003|261028144727099003|261021123027099003|261021121427099003|261021133027099003|13003099007|261021135927099003|261021130227099003|261026135527099003|261026121527099003|261026140227099003|261026130827099003|261022105027099003|261022113327099003|261022115727099003|261022075727099003|15920700032;
+X-Microsoft-Antispam-Message-Info:
+	gmWTcDkMVrBtLKH0MqBMkQIeZ/WmlCUo4jd/zuP2hnQ3Pn0ic+iyymEC4WCaa0TH4AN3Dbgg7/0Gjg3kI1s/5f4wPqxKYr8MxN0S7XdYSLqWSOr1L3y6Ti1zm4e8fvei+0kVjPHCsONsjEUbM/KaAKw4i8ad98yk6oFID6pkzdWRqYG3yPaYPcXzFXnCCZXluumeIBRk57KNYCuRuydjcOdNQ+ihAkpmJ5F7lmA32paPvYPFXmU8kP/R3F97wjzZH9FURQaLDcVqWJQWLcCupzYQdJEjhFwz5TDt29VMZ1xzQaSf+Jv1VwD0rw5FTht+aquSJEYxuaWKkhZNLnmQb4NrL/ldPdniHNj6aOrwJAB4bJTF8tF4r/oJNj7ODd3v3QqPGiDn7PMAwic2Ku4ma9M8h3RhgNW2lqYNcfOY5+XSKmORzFdXzbjK3sIMZqqZDjzj3PXLQvdr+e5EkWp7z7W1ZVf3KTTEwXMYlu+jneiROgQeAzlo9JE8NWoR02vta0Y/KZK2SGMRLRLdnRyxQzcDmHZmEo20ot6+bFNMRiaulwGLaFjF0YcLB1U2rJkylbqP7kSFzsUcXhXnGzfXvsn2w4VHs3RYfh68GL0G/2PNhm/3Qq5aiB6yp5g3x2p4oY71jLob/89b5UtmwpGMJaSCxmRK/55TsbS9j/FSc5g=
+X-Forefront-Antispam-Report:
+	CIP:255.255.255.255;CTRY:;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:;PTR:;CAT:NONE;SFS:(13230040)(19092799006)(61400799027)(376014)(18002099003)(16102099003)(6133799003)(19003699004)(14018399003)(56012099006)(3023799007)(6143699003)(8096899003)(10067099003)(261009223027099003)(261102123227099003)(261028144727099003)(261021123027099003)(261021121427099003)(261021133027099003)(13003099007)(261021135927099003)(261021130227099003)(261026135527099003)(261026121527099003)(261026140227099003)(261026130827099003)(261022105027099003)(261022113327099003)(261022115727099003)(261022075727099003)(15920700032);DIR:OUT;SFP:1020;
+X-MS-Exchange-AntiSpam-MessageData-ChunkCount: 1
+X-MS-Exchange-AntiSpam-MessageData-0:
+	sU9Js5cpcpNqVwdQOKxCn2ksM0N7fL0/w3hxuCRuyOwo1hT8N2UGqBK9Ih5zzznOoP4f4viL+q3lt4Sr6gy+HJFzpmPqot1C55DO0eDVTrykUL9iR+hRodE9NtYpUkc1zHnnQ3l8Z8YUP1PR1GHW+uB8NzpHCs2J5oyLH393y2+c8g9teLIuLEoxwyfHuydfbF/ZK6+H3olAYF0VdijtO0UftVL7iX7NtXm7QoB33HnOYBBNo1p7jQzI3uD9hqAIMQd860uZxTnADXIAuoOYMF2A/CyKn97yHXPV/bLquixepJ+ZsZUXeFFwJe2R+2VEvYcjlbQFIVXiskQFJRoO0LSUP4BxYPWvIc77bFMmo8ZLdNZNpqOvOfWjExMcOAFMG9bBtwshTzNSrTqdg4g7qQSYWQKHA5RebronarusuRQylbuA9BYWxOJzZD+gTFUkVZ7tf7nMDKcRR4BGlqVsoOnAw6e2ZCR34eVbxz96favEMsZyHQ8LCKdZns4LaUhiGWrjmjTrJdobQrESxtdekTJm1mG/EEL+ZBQeTKKkA3L31U0Nni2F8DwmW2Xc2WNVeDnJ/rPsag9BA5LgjaMwXJRSu5y43ClWBNBdEZZjF6ENzqt3+07b6q/Ml5EzTtEc6ZLOy1YoZ1/uALRG6Cng63Xio1FSeHQTByR6KaKq7rXRgzdclLxnf7fOW2mxrkeDJGTnKwilgfSJzGAUUiPFJQ/LRCYhsHb/yuOIIjqag92FxroFVpFCfdb2nTpzKYdMBwaYBDHP68kwb0dCCEDv9Z/sTqxmK3QPPYXs6Iv9zlg=
+X-OriginatorOrg: ideasprod01.microsoft.com
+X-MS-Exchange-CrossTenant-AuthAs: Internal
+X-MS-Exchange-CrossTenant-AuthSource: HttpSubmission-IA1PR19MB7181
+X-MS-Exchange-CrossTenant-Id: 18c419b0-1db9-44f4-be63-47079b773f99
+X-MS-Exchange-CrossTenant-OriginalArrivalTime: 06 Dec 2026 05:21:33.0738 (UTC)
+X-MS-Exchange-CrossTenant-Network-Message-Id:
+	9414490b-ddc9-429d-9b0a-08df5358caaf
+X-MS-Exchange-Transport-CrossTenantHeadersStamped: IA1PR19MB7181
+
+--=-tWSRn73CET9Eb0WPqU1B4A==
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Hello,
+
+The following submission has been created.
+
+Track Name: ICRCICN2027
+
+Paper ID: 4665
+
+Paper Title: A Natural-Language Geospatial Query and Site-Evaluation System=
+ on PostGIS
+
+Abstract:
+Geospatial analysis supports urban planning, retail strategy and infrastruc=
+ture decisions, yet traditional GIS platforms demand expertise in spatial q=
+uery languages and specialised software. Large language models (LLMs) can l=
+ower this barrier, but systems that let the model answer directly tend to h=
+allucinate place names and coordinates, which makes their output unverifiab=
+le. This paper presents GeoQuery, a Felt-style layered web map driven by a =
+natural-language to PostGIS query engine grounded in open data. An LLM writ=
+es a PostGIS query against a documented schema, the query is executed on re=
+al data, and the system returns a GeoJSON answer layer, a grounded explanat=
+ion and the SQL itself. Anyone can read that SQL and run it again. On top o=
+f the engine we build intelligent decision tools: a site report, a competit=
+ion and catchment analysis, a cost-to-open and break-even estimator, and a =
+side-by-side comparison of up to three candidate locations. The system runs=
+ on PostgreSQL 16 with PostGIS 3.4, Martin vector tiles and MapLibre GL, an=
+d is loaded with Mumbai data from OpenStreetMap, a 76,000-row house-price d=
+ataset and area-level crime data; its ETL is designed to generalise to othe=
+r cities. We describe the architecture, the decision models and their limit=
+ations, and report a first benchmark on 39 spatial questions: the engine re=
+turns the exact gold answer for 74.4% of them, while a direct-LLM baseline =
+names real places only 19.5% of the time.
+
+Created on: Sun, 06 Dec 2026 05:21:20 GMT
+
+Last Modified: Sun, 06 Dec 2026 05:21:20 GMT
+
+Authors:
+     - vwadhe@somaiya.edu
+     - riddhesh.c@somaiya.edu (Primary)
+     - arpit.b@somaiya.edu
+     - chirayu.vyas@somaiya.edu
+
+Primary Subject Area: Remote Sensing and Geographical Information Systems
+
+Secondary Subject Areas:=20
+    Natural Language Processing and Large Language Models (LLMs)
+    Smart Cities
+
+Submission Files:=20
+    main.pdf (461 Kb, Sun, 06 Dec 2026 05:20:41 GMT)
+
+Submission Questions Response: Not Entered
+
+Thanks,
+CMT team.
+
+
+Please do not reply to this email as it was generated from an email account=
+ that is not monitored.
+
+
+You are receiving this email because you were invited to a conference in Mi=
+crosoft CMT.
+
+To stop receiving future CMT emails, open this link to confirm your opt-out=
+:
+ =20
+
+Microsoft respects your privacy. To learn more, please read our <a href=3D'=
+https://go.microsoft.com/fwlink/?LinkId=3D521839'>Privacy Statement</a>.
+
+Microsoft Corporation
+One Microsoft Way
+Redmond, WA 98052=
+
+--=-tWSRn73CET9Eb0WPqU1B4A==
+Content-Type: text/html; charset=utf-8
+Content-Id: <0a3f913e-1dde-410a-98dc-7e9180ef78e1>
+Content-Transfer-Encoding: base64
+
+PCFET0NUWVBFIGh0bWw+PGh0bWw+PGhlYWQ+PG1ldGEgY2hhcnNldD0idXRmLTgiPjwvaGVhZD48
+Ym9keT48cHJlIHN0eWxlPSJmb250LWZhbWlseTogbW9ub3NwYWNlOyB3aGl0ZS1zcGFjZTogcHJl
+LXdyYXA7Ij5IZWxsbywKClRoZSBmb2xsb3dpbmcgc3VibWlzc2lvbiBoYXMgYmVlbiBjcmVhdGVk
+LgoKVHJhY2sgTmFtZTogSUNSQ0lDTjIwMjcKClBhcGVyIElEOiA0NjY1CgpQYXBlciBUaXRsZTog
+QSBOYXR1cmFsLUxhbmd1YWdlIEdlb3NwYXRpYWwgUXVlcnkgYW5kIFNpdGUtRXZhbHVhdGlvbiBT
+eXN0ZW0gb24gUG9zdEdJUwoKQWJzdHJhY3Q6Ckdlb3NwYXRpYWwgYW5hbHlzaXMgc3VwcG9ydHMg
+dXJiYW4gcGxhbm5pbmcsIHJldGFpbCBzdHJhdGVneSBhbmQgaW5mcmFzdHJ1Y3R1cmUgZGVjaXNp
+b25zLCB5ZXQgdHJhZGl0aW9uYWwgR0lTIHBsYXRmb3JtcyBkZW1hbmQgZXhwZXJ0aXNlIGluIHNw
+YXRpYWwgcXVlcnkgbGFuZ3VhZ2VzIGFuZCBzcGVjaWFsaXNlZCBzb2Z0d2FyZS4gTGFyZ2UgbGFu
+Z3VhZ2UgbW9kZWxzIChMTE1zKSBjYW4gbG93ZXIgdGhpcyBiYXJyaWVyLCBidXQgc3lzdGVtcyB0
+aGF0IGxldCB0aGUgbW9kZWwgYW5zd2VyIGRpcmVjdGx5IHRlbmQgdG8gaGFsbHVjaW5hdGUgcGxh
+Y2UgbmFtZXMgYW5kIGNvb3JkaW5hdGVzLCB3aGljaCBtYWtlcyB0aGVpciBvdXRwdXQgdW52ZXJp
+ZmlhYmxlLiBUaGlzIHBhcGVyIHByZXNlbnRzIEdlb1F1ZXJ5LCBhIEZlbHQtc3R5bGUgbGF5ZXJl
+ZCB3ZWIgbWFwIGRyaXZlbiBieSBhIG5hdHVyYWwtbGFuZ3VhZ2UgdG8gUG9zdEdJUyBxdWVyeSBl
+bmdpbmUgZ3JvdW5kZWQgaW4gb3BlbiBkYXRhLiBBbiBMTE0gd3JpdGVzIGEgUG9zdEdJUyBxdWVy
+eSBhZ2FpbnN0IGEgZG9jdW1lbnRlZCBzY2hlbWEsIHRoZSBxdWVyeSBpcyBleGVjdXRlZCBvbiBy
+ZWFsIGRhdGEsIGFuZCB0aGUgc3lzdGVtIHJldHVybnMgYSBHZW9KU09OIGFuc3dlciBsYXllciwg
+YSBncm91bmRlZCBleHBsYW5hdGlvbiBhbmQgdGhlIFNRTCBpdHNlbGYuIEFueW9uZSBjYW4gcmVh
+ZCB0aGF0IFNRTCBhbmQgcnVuIGl0IGFnYWluLiBPbiB0b3Agb2YgdGhlIGVuZ2luZSB3ZSBidWls
+ZCBpbnRlbGxpZ2VudCBkZWNpc2lvbiB0b29sczogYSBzaXRlIHJlcG9ydCwgYSBjb21wZXRpdGlv
+biBhbmQgY2F0Y2htZW50IGFuYWx5c2lzLCBhIGNvc3QtdG8tb3BlbiBhbmQgYnJlYWstZXZlbiBl
+c3RpbWF0b3IsIGFuZCBhIHNpZGUtYnktc2lkZSBjb21wYXJpc29uIG9mIHVwIHRvIHRocmVlIGNh
+bmRpZGF0ZSBsb2NhdGlvbnMuIFRoZSBzeXN0ZW0gcnVucyBvbiBQb3N0Z3JlU1FMIDE2IHdpdGgg
+UG9zdEdJUyAzLjQsIE1hcnRpbiB2ZWN0b3IgdGlsZXMgYW5kIE1hcExpYnJlIEdMLCBhbmQgaXMg
+bG9hZGVkIHdpdGggTXVtYmFpIGRhdGEgZnJvbSBPcGVuU3RyZWV0TWFwLCBhIDc2LDAwMC1yb3cg
+aG91c2UtcHJpY2UgZGF0YXNldCBhbmQgYXJlYS1sZXZlbCBjcmltZSBkYXRhOyBpdHMgRVRMIGlz
+IGRlc2lnbmVkIHRvIGdlbmVyYWxpc2UgdG8gb3RoZXIgY2l0aWVzLiBXZSBkZXNjcmliZSB0aGUg
+YXJjaGl0ZWN0dXJlLCB0aGUgZGVjaXNpb24gbW9kZWxzIGFuZCB0aGVpciBsaW1pdGF0aW9ucywg
+YW5kIHJlcG9ydCBhIGZpcnN0IGJlbmNobWFyayBvbiAzOSBzcGF0aWFsIHF1ZXN0aW9uczogdGhl
+IGVuZ2luZSByZXR1cm5zIHRoZSBleGFjdCBnb2xkIGFuc3dlciBmb3IgNzQuNCUgb2YgdGhlbSwg
+d2hpbGUgYSBkaXJlY3QtTExNIGJhc2VsaW5lIG5hbWVzIHJlYWwgcGxhY2VzIG9ubHkgMTkuNSUg
+b2YgdGhlIHRpbWUuCgpDcmVhdGVkIG9uOiBTdW4sIDA2IERlYyAyMDI2IDA1OjIxOjIwIEdNVAoK
+TGFzdCBNb2RpZmllZDogU3VuLCAwNiBEZWMgMjAyNiAwNToyMToyMCBHTVQKCkF1dGhvcnM6CiAg
+ICAgLSB2d2FkaGVAc29tYWl5YS5lZHUKICAgICAtIHJpZGRoZXNoLmNAc29tYWl5YS5lZHUgKFBy
+aW1hcnkpCiAgICAgLSBhcnBpdC5iQHNvbWFpeWEuZWR1CiAgICAgLSBjaGlyYXl1LnZ5YXNAc29t
+YWl5YS5lZHUKClByaW1hcnkgU3ViamVjdCBBcmVhOiBSZW1vdGUgU2Vuc2luZyBhbmQgR2VvZ3Jh
+cGhpY2FsIEluZm9ybWF0aW9uIFN5c3RlbXMKClNlY29uZGFyeSBTdWJqZWN0IEFyZWFzOiAKICAg
+IE5hdHVyYWwgTGFuZ3VhZ2UgUHJvY2Vzc2luZyBhbmQgTGFyZ2UgTGFuZ3VhZ2UgTW9kZWxzIChM
+TE1zKQogICAgU21hcnQgQ2l0aWVzCgpTdWJtaXNzaW9uIEZpbGVzOiAKICAgIG1haW4ucGRmICg0
+NjEgS2IsIFN1biwgMDYgRGVjIDIwMjYgMDU6MjA6NDEgR01UKQoKU3VibWlzc2lvbiBRdWVzdGlv
+bnMgUmVzcG9uc2U6IE5vdCBFbnRlcmVkCgpUaGFua3MsCkNNVCB0ZWFtLjxiciAvPjxiciAvPjxi
+ciAvPlBsZWFzZSBkbyBub3QgcmVwbHkgdG8gdGhpcyBlbWFpbCBhcyBpdCB3YXMgZ2VuZXJhdGVk
+IGZyb20gYW4gZW1haWwgYWNjb3VudCB0aGF0IGlzIG5vdCBtb25pdG9yZWQuPGJyIC8+PGJyIC8+
+PGJyIC8+WW91IGFyZSByZWNlaXZpbmcgdGhpcyBlbWFpbCBiZWNhdXNlIHlvdSB3ZXJlIGludml0
+ZWQgdG8gYSBjb25mZXJlbmNlIGluIE1pY3Jvc29mdCBDTVQuPGJyIC8+PGJyIC8+VG8gc3RvcCBy
+ZWNlaXZpbmcgZnV0dXJlIENNVCBlbWFpbHMsIDxhIGhyZWY9IiI+Y2xpY2sgaGVyZSB0byBjb25m
+aXJtIHlvdXIgb3B0LW91dDwvYT4uPGJyIC8+PGJyIC8+TWljcm9zb2Z0IHJlc3BlY3RzIHlvdXIg
+cHJpdmFjeS4gVG8gbGVhcm4gbW9yZSwgcGxlYXNlIHJlYWQgb3VyIDxhIGhyZWY9J2h0dHBzOi8v
+Z28ubWljcm9zb2Z0LmNvbS9md2xpbmsvP0xpbmtJZD01MjE4MzknPlByaXZhY3kgU3RhdGVtZW50
+PC9hPi48YnIgLz48YnIgLz5NaWNyb3NvZnQgQ29ycG9yYXRpb248YnIgLz5PbmUgTWljcm9zb2Z0
+IFdheTxiciAvPlJlZG1vbmQsIFdBIDk4MDUyPC9wcmU+PC9ib2R5PjwvaHRtbD48IS0tIGNWOiBk
+VXNuR0Q5bXFrMjl1RnNpLjMuMS4xLjQgLS0+
+
+--=-tWSRn73CET9Eb0WPqU1B4A==--
