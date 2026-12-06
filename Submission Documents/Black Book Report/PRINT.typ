@@ -21,6 +21,9 @@
 
 #include "template/body.typ"
 
+// Printed copy only: the submitted paper and its CMT confirmation, after the Publications page.
+#include "content/attachments.typ"
+
 
 #set page(paper: "a4")
 #pagebreak()
